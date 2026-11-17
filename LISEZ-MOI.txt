@@ -1,0 +1,35 @@
+MES NOTES DE FRAIS – version web (iPhone, Android, ordinateur)
+==============================================================
+
+Cette version doit être mise en ligne une fois sur une adresse https.
+Ensuite, chacun l'ouvre dans Safari (iPhone) ou Chrome (Android) et l'ajoute à son écran d'accueil.
+
+1. METTRE EN LIGNE (une seule fois, depuis un ordinateur, environ 10 minutes)
+   a. Crée un compte gratuit sur https://github.com
+   b. « + » en haut à droite → New repository → nom : notes-de-frais → Public → Create repository
+   c. Clique sur « uploading an existing file », glisse TOUS les fichiers de ce dossier
+      (sauf ce LISEZ-MOI si tu veux), puis « Commit changes »
+   d. Settings → Pages → Branch : main, dossier / (root) → Save
+   e. Après 1 à 2 minutes, l'adresse s'affiche :
+      https://TON-PSEUDO.github.io/notes-de-frais/
+
+2. INSTALLER SUR IPHONE (Safari)
+   Ouvre l'adresse dans Safari → bouton Partager → « Sur l'écran d'accueil » → Ajouter.
+   Important : utilise toujours l'icône de l'écran d'accueil (sinon Safari peut effacer
+   les données d'un site non ouvert depuis quelques jours).
+
+3. INSTALLER SUR ANDROID (Chrome)
+   Ouvre l'adresse dans Chrome → menu ⋮ → « Installer l'application ».
+
+4. PREMIÈRE UTILISATION
+   - L'écran de bienvenue demande nom, prénom, immatriculation, type de véhicule.
+   - Lecture automatique des tickets (facultatif) : ⚙️ Réglages → coller une clé API
+     Anthropic (console.anthropic.com) → « Tester la clé » → Enregistrer.
+     Sans clé, on saisit le montant à la main.
+   - Les données restent sur le téléphone : faire régulièrement 💾 Sauvegarder (⚙️ Réglages).
+
+5. ENVOYER À LA COMPTA
+   📤 Envoyer à la compta → « Excel + PDF en un seul fichier ».
+   Sur iPhone, touche « Enregistrer ou envoyer » puis choisis Mail ou « Enregistrer dans Fichiers ».
+
+Mise à jour de l'application : remplacer index.html (et les autres fichiers) dans le dépôt GitHub.

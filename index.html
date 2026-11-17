@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes notes de frais</title>
+<meta name="theme-color" content="#0f2f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notes de frais">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8; --card:#fff; --ink:#14213d; --muted:#6b7487; --line:#e3e7ee;
+  --brand:#1d4ed8; --brand2:#0f2f86; --ok:#0f9d6b; --warn:#c77700; --bad:#c62828;
+  --chip:#eef2fb; --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 96px) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+header{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;padding:16px 0 70px;border-radius:0 0 26px 26px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.2px}
+.top .who{font-size:12.5px;opacity:.8}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:19px}
+.month{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.month button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);font-size:18px;color:#fff}
+.month .lbl{font-size:17px;font-weight:700;min-width:170px;text-align:center;text-transform:capitalize}
+.summary{background:var(--card);border-radius:var(--r);box-shadow:0 8px 24px rgba(20,33,61,.10);padding:16px;margin-top:-56px;position:relative}
+.sumrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.small{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:var(--chip);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--brand2)}
+.km{display:flex;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.km b{color:var(--ink)}
+.banner{margin-top:12px;background:#fff7e6;border:1px solid #f3d9a4;color:#7a4b00;border-radius:12px;padding:10px 12px;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:13px 12px;font-weight:700;font-size:15px;background:var(--card);border:1px solid var(--line)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 4px 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px;border:1px solid var(--line);text-align:left;width:100%}
+.thumb{width:52px;height:52px;border-radius:10px;background:#e9edf4 center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:22px;position:relative}
+.thumb .n{position:absolute;right:-5px;bottom:-5px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;border:2px solid #fff}
+.meta{flex:1;min-width:0}
+.meta .l1{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .l2{font-size:12.5px;color:var(--muted)}
+.amt{font-weight:800;text-align:right;white-space:nowrap}
+.amt .j{display:block;font-size:11px;font-weight:700;color:var(--brand);margin-top:2px}
+.warnDot{color:var(--warn);font-weight:800}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;background:var(--card);border-radius:14px;border:1px dashed var(--line)}
+.export{display:grid;gap:8px;margin-top:8px}
+.fabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:10px;width:calc(100% - 28px);max-width:612px}
+.fab{flex:1;justify-content:center;background:var(--brand);color:#fff;border-radius:999px;padding:15px 12px;font-weight:800;font-size:16px;box-shadow:0 10px 26px rgba(29,78,216,.4);display:flex;gap:8px;align-items:center;cursor:pointer;user-select:none}
+.fab.alt{background:#fff;color:var(--brand2);border:2px solid var(--brand)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+/* sheets */
+.ov{position:fixed;inset:0;background:rgba(10,18,40,.5);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;position:sticky;top:-14px;background:var(--bg);padding:6px 0;z-index:2}
+.sheet .hd h3{margin:0;font-size:17px}
+.x{width:36px;height:36px;border-radius:50%;background:#e4e8f0;font-size:18px}
+.card{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:12px;margin-bottom:10px}
+.pieces{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.piece{flex:none;width:92px;height:118px;border-radius:10px;background:#e9edf4 center/cover no-repeat;position:relative;border:1px solid var(--line)}
+.piece .del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
+.piece.add{cursor:pointer;width:76px;display:grid;place-items:center;font-size:12px;color:var(--brand);font-weight:700;text-align:center;background:#fff;border-style:dashed}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.in{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:16px}
+.in:focus{outline:2px solid #bcd0ff;border-color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cat{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;font-size:11.5px;font-weight:600;text-align:center;line-height:1.15}
+.cat span{display:block;font-size:20px;margin-bottom:2px}
+.cat.on{border-color:var(--brand);background:#eaf0ff;color:var(--brand2)}
+.ai{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:10px 12px;border-radius:12px;background:#eaf0ff;color:var(--brand2);margin-bottom:10px}
+.ai.warn{background:#fff7e6;color:#7a4b00}
+.ai.bad{background:#fdecec;color:#8a1c1c}
+.ai.ok{background:#e7f7f0;color:#0b6b49}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid #bcd0ff;border-top-color:var(--brand);animation:sp 0.8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.col{font-size:12px;color:var(--muted);margin-top:8px}
+.col b{color:var(--ink)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.danger{color:var(--bad)}
+.lb{position:fixed;inset:0;background:#000;z-index:60;display:none;overflow:auto}
+.lb.on{display:block}
+.lb img{display:block;width:100%;height:auto}
+.lb.zoom img{width:220%}
+.lb .x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.85);z-index:2}
+.lb .cap{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));right:12px;color:#fff;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:10px;font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;display:none;max-width:90vw;text-align:center}
+.toast.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.seg{display:flex;background:#e4e8f0;border-radius:12px;padding:3px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:600;font-size:13.5px}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hidden{display:none!important}
+.item.doubt{background:#fff8e1;border:1.5px solid #f2b705;box-shadow:inset 4px 0 0 #f2b705}
+.qtag{color:#8a5a00;font-weight:700}
+.qcard{background:#fff8e1;border:1.5px solid #f2b705;border-radius:14px;padding:12px;margin-bottom:10px}
+.qcard h4{margin:0 0 6px;font-size:14.5px;color:#7a4b00}
+.qcard ul{margin:0;padding-left:20px;color:#5c3b00;font-size:14px}
+.qcard li{margin:4px 0}
+.qcard li.hard{font-weight:700}
+.qcard .btn{margin-top:10px;width:100%;padding:10px}
+.okcard{background:#e7f7f0;border:1px solid #bfe6d4;color:#0b6b49;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.saved{font-size:12px;color:var(--muted);font-weight:600;margin-left:8px}
+.mstat{display:flex;justify-content:center;margin-top:8px}
+.mstat span{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px}
+.month .lbl{cursor:pointer}
+.todo{margin-top:12px;width:100%;text-align:left;background:#fff8e1;border:1.5px solid #f2b705;color:#7a4b00;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13.5px}
+.todo.goto{background:#eaf0ff;border-color:#bcd0ff;color:var(--brand2)}
+.mrow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;text-align:left}
+.mrow.cur{border-color:var(--brand);box-shadow:0 0 0 2px #dbe5ff}
+.mrow b{text-transform:capitalize}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.st.open{background:#eaf0ff;color:var(--brand2)}
+.st.sent{background:#e7f7f0;color:#0b6b49}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Mes notes de frais</h1><div class="who" id="who">—</div></div>
+      <button class="iconbtn" id="btnSettings" aria-label="Réglages">⚙️</button>
+    </div>
+    <div class="month">
+      <button id="mPrev" aria-label="Mois précédent">‹</button>
+      <div class="lbl" id="mLbl"></div>
+      <button id="mNext" aria-label="Mois suivant">›</button>
+    </div>
+    <div class="mstat"><span id="mStat">En cours</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary">
+    <div class="sumrow">
+      <div><div class="small">Total TTC du mois</div><div class="big" id="sumTot">0,00 €</div></div>
+      <div style="text-align:right"><div class="small">Justificatifs</div><div style="font-weight:800;font-size:20px" id="sumN">0</div></div>
+    </div>
+    <div class="chips" id="sumCats"></div>
+    <div class="km" id="kmBox"></div>
+    <button class="todo hidden" id="todo"></button>
+    <button class="todo goto hidden" id="otherMonth"></button>
+    <div class="banner hidden" id="banner"></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn" id="btnManual">✍️ Saisie manuelle</button>
+    <button class="btn" id="btnExportOpen">📤 Envoyer à la compta</button>
+  </div>
+
+  <h2 id="listTitle">Dépenses</h2>
+  <div class="list" id="list"></div>
+</main>
+
+<div class="fabbar">
+  <label class="fab" for="fileCam">📷 Photo</label>
+  <label class="fab alt" for="fileNew">📄 Document</label>
+</div>
+<input type="file" id="fileCam" class="vh" accept="image/*,.heic,.heif" capture="environment">
+<input type="file" id="fileNew" class="vh" accept="image/*,.heic,.heif,application/pdf" multiple>
+<input type="file" id="fileAdd" class="vh" accept="image/*,.heic,.heif,application/pdf" multiple>
+<input type="file" id="fileAddCam" class="vh" accept="image/*,.heic,.heif" capture="environment">
+
+<!-- Edit sheet -->
+<div class="ov" id="ovEdit"><div class="sheet">
+  <div class="hd"><h3><span id="edTitle">Dépense</span><span class="saved" id="edSaved"></span></h3><button class="x" id="edClose">✕</button></div>
+  <div id="aiBox" class="ai hidden"></div>
+  <div id="edQ"></div>
+  <div class="card">
+    <div class="pieces" id="edPieces"></div>
+    <div class="hint">Tout est enregistré automatiquement. Touchez une image pour l'agrandir. Ajoutez une pièce complémentaire (ex. relevé bancaire pour une photo de pompe).</div>
+  </div>
+  <div class="card">
+    <label class="f">Catégorie</label>
+    <div class="cats" id="edCats"></div>
+    <div class="grid2">
+      <div><label class="f">Date</label><input class="in" type="date" id="edDate"></div>
+      <div><label class="f">Note de frais du mois</label><input class="in" type="month" id="edMois"></div>
+    </div>
+    <label class="f">Libellé</label>
+    <input class="in" id="edLib" placeholder="ex. diesel, hotel, repas, parking…">
+    <label class="f">Fournisseur</label>
+    <input class="in" id="edFour" placeholder="ex. Intermarché Clermont">
+    <div class="grid3" id="edAmts">
+      <div><label class="f" id="lblTtc">Montant TTC €</label><input class="in" inputmode="decimal" id="edTtc"></div>
+      <div><label class="f">TVA €</label><input class="in" inputmode="decimal" id="edTva"></div>
+      <div><label class="f">HT €</label><input class="in" inputmode="decimal" id="edHt"></div>
+    </div>
+    <div id="edHotel" class="hidden">
+      <div class="grid3">
+        <div><label class="f">Nuits</label><input class="in" inputmode="numeric" id="edNuits"></div>
+        <div><label class="f">Repas HT €</label><input class="in" inputmode="decimal" id="edRHt"></div>
+        <div><label class="f">Repas TVA €</label><input class="in" inputmode="decimal" id="edRTva"></div>
+      </div>
+      <div class="hint">Montant TTC = hébergement + taxe de séjour. Les repas pris à l'hôtel vont dans « Repas HT / TVA ».</div>
+    </div>
+    <div id="edFuel" class="hidden">
+      <div class="grid2">
+        <div><label class="f">Litres</label><input class="in" inputmode="decimal" id="edLitres"></div>
+        <div><label class="f">Prix du litre €</label><input class="in" inputmode="decimal" id="edPl"></div>
+      </div>
+    </div>
+    <label class="f">Remarque (pour la compta)</label>
+    <input class="in" id="edRem" placeholder="ex. ticket non délivré par la pompe, voir relevé">
+    <div class="col" id="edCol"></div>
+  </div>
+  <div class="row">
+    <button class="btn ghost danger" id="edDel">🗑 Supprimer</button>
+    <button class="btn primary" id="edSave">Terminé</button>
+  </div>
+</div></div>
+
+<!-- Settings sheet -->
+<div class="ov" id="ovSet"><div class="sheet">
+  <div class="hd"><h3>Réglages</h3><button class="x" data-close="ovSet">✕</button></div>
+  <div class="card hidden" id="welcome" style="background:#eaf0ff;border-color:#bcd0ff">
+    <div style="font-weight:800;font-size:16px;margin-bottom:4px">👋 Bienvenue !</div>
+    <div style="font-size:14px">Renseigne ton nom, ton prénom et ton véhicule : ils seront repris dans l'en-tête de ta note de frais. Tes dépenses et tes photos sont privées : personne d'autre ne les voit.</div>
+    <ol style="font-size:13.5px;margin:8px 0 0;padding-left:20px">
+      <li><b>📷 Photo</b> : photographie un ticket, une facture d'hôtel ou l'afficheur de la pompe. Je le lis et je remplis la dépense.</li>
+      <li>Les dépenses <b style="background:#fff3c4">en jaune</b> ont une question : touche-les pour compléter.</li>
+      <li>En fin de mois, <b>📤 Envoyer à la compta</b> crée un fichier avec l'Excel et le PDF des justificatifs.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="grid2">
+      <div><label class="f">Nom</label><input class="in" id="sNom"></div>
+      <div><label class="f">Prénom</label><input class="in" id="sPrenom"></div>
+    </div>
+    <label class="f">Immatriculation</label><input class="in" id="sImmat" style="text-transform:uppercase">
+    <label class="f">Type de véhicule</label>
+    <div class="seg" id="sVeh"><button data-v="tourisme">Véhicule de tourisme</button><button data-v="utilitaire">Utilitaire</button></div>
+    <div class="hint">Tourisme : carburant et entretien en TTC (pas de TVA récupérée). Utilitaire : HT + TVA séparés.</div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700" id="sKmTitle">Kilométrage</div>
+    <div class="grid2">
+      <div><label class="f">Km NDF mois précédent</label><input class="in" inputmode="numeric" id="sKmPrec"></div>
+      <div><label class="f">Km réel fin du mois</label><input class="in" inputmode="numeric" id="sKmFin"></div>
+    </div>
+  </div>
+  <button class="btn primary" style="width:100%" id="sSave">Enregistrer</button>
+  <div class="card hidden" id="apiCard" style="margin-top:10px">
+    <div style="font-weight:700">Lecture automatique des tickets</div>
+    <label class="f">Clé API Claude (facultatif)</label>
+    <input class="in" id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+    <div class="hint">Sans clé, tu saisis les montants à la main. Avec une clé API Anthropic (console.anthropic.com), la photo du ticket est envoyée à Claude pour être lue (quelques centimes par ticket). La clé reste sur cet appareil.</div>
+    <button class="btn" style="width:100%;margin-top:8px" id="sTest">Tester la clé</button>
+    <div id="sTestRes" class="hint"></div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div style="font-weight:700">Sauvegarde sur ce téléphone</div>
+    <div class="hint">Crée un fichier avec tous tes réglages (nom, véhicule, kilométrages), tes dépenses et les photos des justificatifs. Garde-le dans tes Téléchargements, ton Drive ou envoie-le-toi par mail.</div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="bkSave">💾 Sauvegarder</button>
+      <label class="btn" for="bkFile" style="cursor:pointer">♻️ Rappeler une sauvegarde</label>
+    </div>
+    <input type="file" id="bkFile" class="vh" accept=".zip,application/zip">
+    <div id="bkRes" class="hint"></div>
+  </div>
+</div></div>
+
+<!-- Export sheet -->
+<div class="ov" id="ovExp"><div class="sheet">
+  <div class="hd"><h3 id="exTitle">Envoyer à la compta</h3><button class="x" data-close="ovExp">✕</button></div>
+  <div class="card" id="exCheck"></div>
+  <div class="export">
+    <button class="btn primary" id="exAll" style="padding:16px">📦 Envoyer à la compta : Excel + PDF en un seul fichier</button>
+    <div class="hint" style="margin:2px 4px 6px">Ou séparément :</div>
+    <button class="btn" id="exXlsx">📊 Fichier Excel seul</button>
+    <button class="btn" id="exPdf">🧾 PDF des justificatifs (liste + scans)</button>
+    <button class="btn" id="exZip">🗂 ZIP des scans (images numérotées)</button>
+    <button class="btn" id="exSent">✅ Marquer la note comme envoyée à la compta</button>
+  </div>
+  <div class="hint" style="margin-top:10px">Le fichier Excel reprend votre modèle. Chaque ligne a un numéro de justificatif (J01, J02…) cliquable qui ouvre la photo correspondante dans l'onglet « Justificatifs ». Le PDF et le ZIP utilisent les mêmes numéros.</div>
+  <div id="exStatus" class="ai hidden" style="margin-top:10px"></div>
+</div></div>
+
+<div class="ov" id="ovMonths"><div class="sheet">
+  <div class="hd"><h3>Mes notes de frais</h3><button class="x" data-close="ovMonths">✕</button></div>
+  <div id="mList"></div>
+</div></div>
+
+<div class="ov" id="ovShare" style="align-items:center"><div class="sheet" style="border-radius:22px;margin:16px;max-width:420px">
+  <div style="font-weight:800;font-size:17px;margin-bottom:6px">📄 Fichier prêt</div>
+  <div id="shName" style="font-size:14px;word-break:break-all;color:var(--muted)"></div>
+  <div class="hint" style="margin:8px 0 12px">Touche le bouton, puis choisis « Enregistrer dans Fichiers » ou Mail pour l'envoyer.</div>
+  <button class="btn primary" style="width:100%" id="shGo">📤 Enregistrer ou envoyer</button>
+  <button class="btn ghost" style="width:100%;margin-top:6px" id="shNo">Annuler</button>
+</div></div>
+
+<div class="lb" id="lb"><button class="x" id="lbX">✕</button><img id="lbImg" alt=""><div class="cap" id="lbCap">Touchez l'image pour zoomer</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const CATS=[
+  {k:'carburant',l:'Carburant',i:'⛽'},
+  {k:'entretien',l:'Entretien véhicule',i:'🔧'},
+  {k:'peage_parking',l:'Péage / parking',i:'🅿️'},
+  {k:'transport',l:'Train avion taxi',i:'🚆'},
+  {k:'hotel',l:'Hôtel',i:'🏨'},
+  {k:'repas',l:'Repas',i:'🍽️'},
+  {k:'invitation',l:'Invitation client',i:'🤝'},
+  {k:'autre',l:'Autre',i:'📎'}];
+const catOf=k=>CATS.find(c=>c.k===k)||CATS[7];
+const r2=n=>Math.round((+n||0)*100)/100;
+const num=v=>{if(v===null||v===undefined||v==='')return null;const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:null};
+const eur=n=>(r2(n)).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const fmtIn=n=>n===null||n===undefined||n===''?'':String(r2(n)).replace('.',',');
+const pad=n=>String(n).padStart(2,'0');
+const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const ymLabel=ym=>{const [y,m]=ym.split('-');return MOIS[+m-1]+' '+y};
+const ymShift=(ym,k)=>{let [y,m]=ym.split('-').map(Number);m+=k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)};
+const dFr=iso=>{if(!iso)return '—';const [y,m,d]=iso.split('-');return d+'/'+m+'/'+y};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function loadScript(src){return new Promise((ok,ko)=>{if(document.querySelector('script[data-s="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.dataset.s=src;s.onload=ok;s.onerror=()=>ko(new Error('Chargement impossible : '+src));document.head.appendChild(s)})}
+
+/* ---------- column mapping (modèle compta) ---------- */
+// Retourne les valeurs à placer dans les colonnes D..Q du modèle
+function columns(e,veh){
+  if(e.ttc==null)return {};
+  const ttc=r2(e.ttc), tva=e.tva==null?null:r2(e.tva);
+  const ht=e.ht!=null?r2(e.ht):(tva!=null?r2(ttc-tva):ttc);
+  const tv=tva||0, c={};
+  const util=veh==='utilitaire';
+  switch(e.cat){
+    case 'carburant': if(util){c.D=ht;if(tv)c.E=tv}else c.D=ttc; break;
+    case 'entretien': if(util){c.F=ht;if(tv)c.G=tv}else c.F=ttc; break;
+    case 'peage_parking': c.H=ht;if(tv)c.I=tv; break;
+    case 'transport': c.H=ttc; break;
+    case 'hotel': c.J=e.nuits||1; c.K=ttc; if(num(e.repasHt)){c.N=r2(e.repasHt);if(num(e.repasTva))c.O=r2(e.repasTva)} break;
+    case 'invitation': c.L=ht;if(tv)c.M=tv; break;
+    case 'repas': c.N=ht;if(tv)c.O=tv; break;
+    default: c.P=ht;if(tv)c.Q=tv;
+  }
+  return c;
+}
+const COLNAMES={D:'Carburant (606140)',E:'TVA véh. util.',F:'Entretien véhicule (615520)',G:'TVA véh. util.',H:'Voyages (625100)',I:'TVA péage/parking',J:'Nb nuits',K:'Hôtel TTC (625600)',L:'Invit. clients HT (625700)',M:'TVA invit.',N:'Dîners déplac. HT (625710)',O:'TVA dîners',P:'Autres HT',Q:'TVA autres'};
+function lineTotal(e,veh){if(e.ttc==null)return 0;const c=columns(e,veh);let s=0;for(const k in c)if(k!=='J')s+=c[k];return r2(s)}
+
+/* ---------- storage ---------- */
+// Backend cloud (db + assets) si dispo, sinon IndexedDB local
+const IDB={
+  db:null,
+  open(){return this.db?Promise.resolve(this.db):new Promise((ok,ko)=>{const r=indexedDB.open('ndf_app',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('img')};r.onsuccess=()=>{this.db=r.result;ok(this.db)};r.onerror=()=>ko(r.error)})},
+  async tx(store,mode,fn){const db=await this.open();return new Promise((ok,ko)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);let out;const req=fn(s);if(req)req.onsuccess=()=>out=req.result;t.oncomplete=()=>ok(out);t.onerror=()=>ko(t.error)})},
+  get(store,k){return this.tx(store,'readonly',s=>s.get(k))},
+  put(store,k,v){return this.tx(store,'readwrite',s=>s.put(v,k))},
+  del(store,k){return this.tx(store,'readwrite',s=>s.delete(k))},
+  all(store){return this.tx(store,'readonly',s=>s.getAll())},
+  keys(store){return this.tx(store,'readonly',s=>s.getAllKeys())}
+};
+const Store={
+  mode:'local', cdb:null, assets:null, uid:null, urlCache:{},
+  async init(){
+    let cdb=null,user=null,assets=null;
+    if(window.claude&&claude.use){
+      try{[cdb,user,assets]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')])}catch(e){}
+      let id=null;try{id=user?await user.id():null}catch(e){}
+      if(cdb&&assets&&id){
+        // vérifie que ce compte peut enregistrer dans son espace privé
+        try{await cdb.doc('data/users/'+id+'/acces').set({vu:Date.now()});this.mode='cloud';this.cdb=cdb;this.assets=assets;this.uid=id}
+        catch(e){this.noAccess=true}
+      }else if(window.claude&&cdb&&id&&!assets)this.noAccess=true;
+    }
+    if(this.mode==='local'){try{await IDB.open()}catch(e){this.mode='memory';this.mem={kv:{},img:{}}}}
+  },
+  base(){return 'data/users/'+this.uid},
+  async getKV(k){
+    if(this.mode==='cloud'){const s=await this.cdb.doc(this.base()+'/'+k).get();return s.exists?s.data():null}
+    if(this.mode==='memory')return this.mem.kv[k]||null;
+    const v=await IDB.get('kv',k);return v||null},
+  async setKV(k,v){
+    if(this.mode==='cloud')return this.cdb.doc(this.base()+'/'+k).set(v);
+    if(this.mode==='memory'){this.mem.kv[k]=v;return}
+    return IDB.put('kv',k,v)},
+  async delKV(k){
+    if(this.mode==='cloud')return this.cdb.doc(this.base()+'/'+k).delete();
+    if(this.mode==='memory'){delete this.mem.kv[k];return}
+    return IDB.del('kv',k)},
+  async allKV(){
+    if(this.mode==='cloud'){const snap=await this.cdb.collection(this.base()).get();const o={};snap.docs.forEach(d=>o[d.id]=d.data());return o}
+    if(this.mode==='memory')return {...this.mem.kv};
+    const o={};for(const k of await IDB.keys('kv'))o[k]=await IDB.get('kv',k);return o},
+  listenExpenses(cb){
+    if(this.mode==='cloud'){
+      let timer=setTimeout(()=>banner('Connexion lente : les données ne sont pas encore chargées.'),10000);
+      return this.cdb.collection(this.base()).where('kind','==','exp').onSnapshot(snap=>{
+        if(!snap.metadata.fromCache){clearTimeout(timer);banner(null)}
+        cb(snap.docs.map(d=>({...d.data()})))
+      },err=>{clearTimeout(timer);banner('Impossible de charger les données ('+err.code+').')});
+    }
+    const load=async()=>{let all;if(this.mode==='memory')all=Object.values(this.mem.kv);else all=await IDB.all('kv');cb(all.filter(x=>x&&x.kind==='exp'))};
+    this._reload=load;load();return()=>{};
+  },
+  async saveExp(e){await this.setKV('exp_'+e.id,{...e,kind:'exp'});if(this._reload)this._reload()},
+  async delExp(e){
+    for(const p of e.pieces||[])await this.delImage(p.ref).catch(()=>{});
+    await this.delKV('exp_'+e.id);if(this._reload)this._reload()},
+  async putImage(blob){
+    if(this.mode==='cloud'){const a=await this.assets.upload(blob);this.urlCache[a.id]=a.url;return a.id}
+    const k='img_'+uid();
+    if(this.mode==='memory')this.mem.img[k]=blob;else await IDB.put('img',k,blob);
+    return k},
+  imageUrl(ref){
+    if(this.urlCache[ref])return Promise.resolve(this.urlCache[ref]);
+    if(this.mode==='cloud')return Promise.resolve('/_blob/'+ref);
+    return this.getImageBlob(ref).then(b=>this.urlCache[ref]=b?URL.createObjectURL(b):'')},
+  async getImageBlob(ref){
+    if(this.mode==='cloud'){const u=this.urlCache[ref]||('/_blob/'+ref);const r=await fetch(u);if(!r.ok)throw new Error('Image introuvable');return r.blob()}
+    if(this.mode==='memory')return this.mem.img[ref];
+    return IDB.get('img',ref)},
+  async delImage(ref){
+    if(!ref)return;
+    if(this.mode==='cloud')return this.assets.delete(ref);
+    if(this.mode==='memory'){delete this.mem.img[ref];return}
+    return IDB.del('img',ref)}
+};
+
+/* ---------- state ---------- */
+const S={month:ymNow(),exps:[],settings:{nom:'',prenom:'',immat:'',veh:'tourisme'},km:{}};
+function banner(m){const b=$('#banner');if(!m){b.classList.add('hidden');return}b.textContent=m;b.classList.remove('hidden')}
+
+function monthExps(ym=S.month){
+  return S.exps.filter(e=>e.mois===ym).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0));
+}
+function jNum(i){return 'J'+pad(i+1)}
+
+/* ---------- render ---------- */
+async function render(){
+  $('#mLbl').textContent=ymLabel(S.month);
+  const st=S.settings;
+  $('#who').textContent=[st.prenom,st.nom].filter(Boolean).join(' ')+(st.immat?' · '+st.immat.toUpperCase():'')||'Touchez ⚙️ pour vos informations';
+  const list=monthExps();
+  const veh=st.veh;
+  let tot=0;const byCat={};
+  list.forEach(e=>{const t=lineTotal(e,veh);tot+=t;byCat[e.cat]=(byCat[e.cat]||0)+t});
+  $('#sumTot').textContent=eur(tot);
+  $('#sumN').textContent=list.length;
+  $('#sumCats').innerHTML=CATS.filter(c=>byCat[c.k]).map(c=>`<span class="chip">${c.i} ${eur(byCat[c.k])}</span>`).join('');
+  const km=S.km[S.month]||{};
+  $('#kmBox').innerHTML=`<span>Km début : <b>${km.prec??'—'}</b></span><span>Km fin : <b>${km.fin??'—'}</b></span>`+(km.prec!=null&&km.fin!=null?`<span>Parcourus : <b>${(km.fin-km.prec).toLocaleString('fr-FR')} km</b></span>`:'');
+  $('#listTitle').textContent='Dépenses de '+ymLabel(S.month);
+  const ms=S.km[S.month]||{};
+  $('#mStat').textContent=ms.envoyee?'✅ Envoyée à la compta le '+dFr(ms.envoyeeLe):'✏️ En cours · enregistrée automatiquement';
+  const dl=list.filter(e=>doubts(e).all.length);
+  const td=$('#todo');
+  if(dl.length){td.classList.remove('hidden');td.textContent=`❓ ${dl.length} dépense${dl.length>1?'s':''} à compléter : j'ai des questions. Touchez pour répondre.`;td.onclick=()=>openEdit(dl[0])}else td.classList.add('hidden');
+  const om=$('#otherMonth');const pend=pendingMonths().filter(m=>m!==S.month);
+  if(pend.length){om.classList.remove('hidden');om.textContent='📂 La note de '+ymLabel(pend[0])+' n\'est pas encore envoyée : l\'ouvrir';om.onclick=()=>goTo(pend[0])}else om.classList.add('hidden');
+  const L=$('#list');
+  if(!list.length){L.innerHTML=`<div class="empty">Aucune dépense ce mois-ci.<br>Touchez <b>📷 Photo</b> pour photographier un ticket, une facture d'hôtel ou l'afficheur de la pompe.</div>`;return}
+  L.innerHTML=list.map((e,i)=>{
+    const c=catOf(e.cat);const nq=doubts(e).all.length;
+    return `<button class="item ${nq?'doubt':''}" data-id="${e.id}"><div class="thumb" data-ref="${e.pieces&&e.pieces[0]?e.pieces[0].ref:''}">${e.pieces&&e.pieces.length?'':c.i}${e.pieces&&e.pieces.length>1?`<span class="n">${e.pieces.length}</span>`:''}</div>
+    <div class="meta"><div class="l1">${c.i} ${esc(e.libelle||c.l)}</div><div class="l2">${dFr(e.date)} · ${esc(e.fournisseur||c.l)}${nq?` · <span class="qtag">❓ ${nq} question${nq>1?'s':''}</span>`:''}</div></div>
+    <div class="amt">${e.ttc==null?'<span class="qtag">? €</span>':eur(lineTotal(e,veh))}<span class="j">${jNum(i)}</span></div></button>`}).join('');
+  L.querySelectorAll('.thumb[data-ref]').forEach(async t=>{const r=t.dataset.ref;if(!r)return;const u=await Store.imageUrl(r).catch(()=>'');if(u)t.style.backgroundImage=`url("${u}")`});
+  L.querySelectorAll('.item').forEach(b=>b.onclick=()=>openEdit(S.exps.find(x=>x.id===b.dataset.id)));
+}
+
+/* ---------- images ---------- */
+async function pdfToBlobs(file){
+  await loadScript('pdf.worker.min.js');await loadScript('pdf.min.js');
+  const pdfjs=window.pdfjsLib;
+  const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+  const out=[];
+  for(let p=1;p<=Math.min(doc.numPages,8);p++){
+    const page=await doc.getPage(p);const v0=page.getViewport({scale:1});
+    const scale=Math.min(2.2,1700/Math.max(v0.width,v0.height));const v=page.getViewport({scale});
+    const cv=document.createElement('canvas');cv.width=Math.round(v.width);cv.height=Math.round(v.height);
+    const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+    await page.render({canvasContext:ctx,viewport:v}).promise;
+    out.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85)));
+  }
+  return out;
+}
+async function imageToBlob(file){
+  let bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){bmp=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Format d\'image non lisible'));i.src=URL.createObjectURL(file)})}
+  const W=bmp.width,H=bmp.height,k=Math.min(1,1800/Math.max(W,H));
+  const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  return new Promise(r=>cv.toBlob(r,'image/jpeg',0.84));
+}
+async function filesToBlobs(files){
+  const out=[];
+  for(const f of files){
+    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))out.push(...await pdfToBlobs(f));
+    else if(/hei[cf]/i.test(f.type)||/\.hei[cf]$/i.test(f.name)){
+      let b;try{b=await imageToBlob(f)}catch(e){
+        toast('Conversion de la photo HEIC…',3000);await loadScript('heic2any.min.js');
+        let j=await heic2any({blob:f,toType:'image/jpeg',quality:0.85});if(Array.isArray(j))j=j[0];b=await imageToBlob(j)}
+      out.push(b);
+    }
+    else out.push(await imageToBlob(f));
+  }
+  return out;
+}
+
+/* ---------- AI extraction ---------- */
+let sampleFn=null,sampleImgs=0;
+async function initSample(){
+  if(!(window.claude&&claude.use))return;
+  try{sampleFn=await claude.use('sample');if(sampleFn){const l=await sampleFn.limits().catch(()=>null);sampleImgs=l&&l.images?l.images.maxCount:0}}catch(e){sampleFn=null}
+}
+function aiPrompt(n){
+  const today=new Date().toISOString().slice(0,10);
+  return `Tu analyses ${n>1?n+' images qui sont les pages d\'un même justificatif':'l\'image d\'un justificatif'} de dépense professionnelle (France) pour une note de frais : ticket de caisse, facture d'hôtel ou de restaurant, ticket de parking ou de péage, billet de train/avion, reçu de taxi, facture de garage, ou PHOTO DE L'AFFICHEUR D'UNE POMPE À CARBURANT prise quand la pompe ne délivrait pas de ticket.
+Date du jour : ${today}. Si l'année n'est pas lisible, prends l'année la plus plausible (jamais dans le futur).
+
+Réponds UNIQUEMENT avec un objet JSON de cette forme :
+{"date":"AAAA-MM-JJ ou null","fournisseur":"nom du commerce et ville si visibles","libelle":"libellé court en minuscules : diesel, essence, hotel, repas, parking, peage, train, taxi, lavage, pneus, entretien…","categorie":"carburant|entretien|peage_parking|transport|hotel|repas|invitation|autre","ttc":0.00,"tva":null,"ht":null,"nuits":null,"repas_ht":null,"repas_tva":null,"litres":null,"prix_litre":null,"confiance":"haute|moyenne|basse","remarque":"","questions":[]}
+
+Catégories :
+- carburant : gazole, essence, AdBlue, recharge électrique.
+- entretien : lavage, nettoyage, pneus, révision, réparation, pièces du véhicule.
+- peage_parking : péages d'autoroute, parkings.
+- transport : train, avion, taxi, VTC, transports en commun, location de véhicule.
+- hotel : nuitée d'hôtel.
+- repas : repas en déplacement (1 ou 2 couverts).
+- invitation : repas ou dépense avec des clients (3 couverts ou plus, ou mention explicite).
+- autre : tout le reste.
+
+Règles :
+- ttc = total payé TTC. Pour un hôtel : hébergement + taxe de séjour SANS les repas ; les repas (dîner, petit-déjeuner facturé à part, boissons) vont dans repas_ht et repas_tva ; nuits = nombre de nuits.
+- tva = total de la TVA indiquée (somme si plusieurs taux), hors repas de l'hôtel. null si elle n'apparaît pas : ne l'invente jamais et ne la calcule pas toi-même.
+- ht = ttc - tva quand la TVA est indiquée, sinon null.
+- Photo d'afficheur de pompe : ttc = montant « PRIX »/« À PAYER », litres = volume, prix_litre = prix au litre, tva = null, fournisseur = enseigne visible (sur le terminal de paiement par exemple), remarque = "Photo de la pompe, ticket non délivré".
+- Nombres avec un point décimal, sans symbole €.
+- confiance = basse si un montant ou la date est difficile à lire ; remarque = information utile pour la compta.
+- questions = liste de questions courtes en français, en tutoyant l'utilisateur, sur ce que tu n'as pas pu lire ou déterminer avec certitude (ex. "Le total est-il 23,50 € ou 28,50 € ?", "Combien de nuits couvre cette facture ?", "Ce repas était-il avec un client ?"). [] si tout est clair.`;
+}
+const AI_MODEL='claude-sonnet-5-5';
+async function callClaude(content,maxTokens,key){
+  key=(key||S.settings.apiKey||'').trim();if(!key)throw {code:'no_key'};
+  if(navigator.onLine===false)throw {code:'offline'};
+  let r;
+  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:maxTokens||1024,messages:[{role:'user',content}]})})}
+  catch(e){throw {code:'network'}}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw {code:r.status===401||r.status===403?'bad_key':(r.status===429?'rate_limited':(r.status>=500?'overloaded':'api')),message:j&&j.error&&j.error.message};
+  return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+}
+async function analyse(blobs){
+  if(sampleFn&&sampleImgs){
+    const imgs=blobs.slice(0,sampleImgs);
+    return sampleFn.json(aiPrompt(imgs.length),{images:imgs,modelTier:'default'});
+  }
+  if(!(S.settings.apiKey||'').trim())throw {code:'no_key'};
+  const imgs=blobs.slice(0,5);const content=[];
+  for(const b of imgs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await blobToB64(b)}});
+  content.push({type:'text',text:aiPrompt(imgs.length)});
+  const txt=await callClaude(content);
+  const i=txt.indexOf('{'),k=txt.lastIndexOf('}');
+  if(i<0||k<i)throw {code:'invalid_json'};
+  try{return JSON.parse(txt.slice(i,k+1))}catch(e){throw {code:'invalid_json'}}
+}
+function aiMsg(code){
+  return ({no_key:'Lecture automatique non configurée : remplis les champs à la main (ou ajoute une clé API dans ⚙️ Réglages).',
+    bad_key:'Clé API refusée : vérifie-la dans ⚙️ Réglages.',
+    offline:'Pas de connexion : remplis les champs à la main.',
+    network:'Connexion à Claude impossible : vérifie le réseau puis touche « Relire ».',
+    overloaded:'Claude est surchargé : touche « Relire » dans un instant.',
+    api:'Erreur de l\'API Claude : touche « Relire » ou remplis à la main.',
+    not_granted:'Analyse automatique non autorisée : remplissez les champs à la main.',
+    rate_limited:'Trop de demandes pour le moment : réessayez dans un instant ou saisissez à la main.',
+    images_unavailable:'L\'analyse d\'image n\'est pas disponible ici : saisissez les champs à la main.',
+    unavailable:'Analyse automatique indisponible ici : saisissez les champs à la main.',
+    image_rejected:'Image refusée (trop grande ou illisible). Reprenez la photo.',
+    invalid_json:'La lecture du ticket a échoué. Touchez « Relire » ou saisissez à la main.',
+    session_expired:'Session expirée : reconnectez-vous à Claude.'})[code]||'Lecture automatique impossible. Vérifiez et saisissez les champs.';
+}
+
+/* ---------- doutes : ce que je n'ai pas réussi à déterminer ---------- */
+function doubts(e,veh=S.settings.veh){
+  const hard=[],soft=[];
+  if(e.ttc==null||!(e.ttc>0))hard.push('Quel est le montant TTC ?');
+  if(!e.date)hard.push('Quelle est la date de la dépense ?');
+  if(e.cat==='hotel'&&!e.nuits)hard.push('Combien de nuits couvre cette facture d\'hôtel ?');
+  if(e.ttc!=null&&e.tva!=null&&e.ht!=null&&Math.abs(e.ht+e.tva-e.ttc)>0.02)hard.push('HT + TVA ne donne pas le TTC : quel montant est juste ?');
+  if(!e.valide){
+    (e.questions||[]).forEach(q=>q&&soft.push(String(q)));
+    if(e.confiance==='basse'&&!(e.questions||[]).length)soft.push('La lecture a été difficile : vérifie la date et le montant sur la photo.');
+    if(!e.pieces||!e.pieces.length)soft.push('Il manque le justificatif : ajoute une photo ou un scan (ou confirme qu\'il n\'y en a pas).');
+    const needTva=['peage_parking','repas','invitation','autre'].includes(e.cat)||(veh==='utilitaire'&&['carburant','entretien'].includes(e.cat));
+    if(needTva&&e.tva==null&&e.ttc!=null)soft.push('La TVA n\'est pas renseignée : figure-t-elle sur le ticket ? Sinon, confirme.');
+    if(e.cat==='invitation'&&!e.remarque)soft.push('Qui as-tu invité (client et société) ? Note-le dans la remarque.');
+    if(e.date&&e.mois&&e.date.slice(0,7)!==e.mois)soft.push(`Le ticket est daté de ${ymLabel(e.date.slice(0,7))} mais rangé dans la note de ${ymLabel(e.mois)} : c'est voulu ?`);
+    if(e.ttc!=null&&e.date&&S.exps.some(x=>x.id!==e.id&&x.date===e.date&&r2(x.ttc)===r2(e.ttc)))soft.push('Une autre dépense a la même date et le même montant : est-ce un doublon ?');
+  }
+  const u=[...new Set(soft)];
+  return {hard,soft:u,all:[...hard,...u]};
+}
+
+/* ---------- edit sheet (sauvegarde automatique) ---------- */
+let ED=null; // {exp, aiBlobs:[], moisManual, touched}
+function open(id){$('#'+id).classList.add('on');document.body.style.overflow='hidden'}
+function close(id){$('#'+id).classList.remove('on');if(!document.querySelector('.ov.on'))document.body.style.overflow=''}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
+
+function setAi(kind,html){const b=$('#aiBox');if(!kind&&kind!==''){b.className='ai hidden';return}b.className='ai '+kind;b.innerHTML=html}
+function setSaved(t){$('#edSaved').textContent=t||''}
+
+/* file d'attente : une écriture à la fois, la dernière version gagne */
+const Saver={busy:false,next:null,timer:null,
+  queue(exp,delay=600){clearTimeout(this.timer);setSaved('· enregistrement…');this.pendingExp=exp;this.timer=setTimeout(()=>this.flushNow(),delay)},
+  async flushNow(){
+    clearTimeout(this.timer);const exp=this.pendingExp;this.pendingExp=null;
+    if(!exp)return this.wait();
+    if(this.busy){this.next=exp;return this.wait()}
+    this.busy=true;
+    try{
+      const e=JSON.parse(JSON.stringify(exp));
+      if(e.tva!=null&&e.ttc!=null&&e.ht==null)e.ht=r2(e.ttc-e.tva);
+      e.updatedAt=Date.now();
+      await Store.saveExp(e);
+      const i=S.exps.findIndex(x=>x.id===e.id);if(i>=0)S.exps[i]={...e,kind:'exp'};else S.exps.push({...e,kind:'exp'});
+      if(ED&&ED.exp.id===e.id)setSaved('· ✓ enregistré');
+    }catch(err){setSaved('· ⚠️ non enregistré');toast('Enregistrement impossible : '+(err.message||err.code||'erreur'),4000)}
+    this.busy=false;
+    if(this.next){this.pendingExp=this.next;this.next=null;return this.flushNow()}
+  },
+  async wait(){while(this.busy)await new Promise(r=>setTimeout(r,80))}
+};
+function autosave(delay){if(ED){ED.touched=true;Saver.queue(cleanExp(ED.exp),delay)}}
+
+function renderCats(){
+  $('#edCats').innerHTML=CATS.map(c=>`<button class="cat ${ED.exp.cat===c.k?'on':''}" data-k="${c.k}"><span>${c.i}</span>${c.l}</button>`).join('');
+  $('#edCats').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{readForm();ED.exp.cat=b.dataset.k;renderCats();syncForm();autosave(200)});
+}
+function renderQuestions(){
+  const d=doubts(ED.exp);const box=$('#edQ');
+  let html;
+  if(!d.all.length)html=ED.exp.valide||ED.touched?'<div class="okcard">✅ Rien à signaler pour cette dépense.</div>':'';
+  else html=`<div class="qcard"><h4>❓ J'ai besoin de toi pour compléter</h4><ul>${d.hard.map(q=>`<li class="hard">${esc(q)}</li>`).join('')}${d.soft.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
+  <div class="hint" style="color:#7a4b00">Corrige les champs ci-dessous${d.hard.length?'. Les questions en gras se ferment toutes seules une fois le champ rempli.':', puis confirme.'}</div>
+  ${d.soft.length&&!d.hard.length?'<button class="btn" id="qOk">✓ J\'ai vérifié, tout est juste</button>':''}</div>`;
+  if(box._html!==html){box.innerHTML=html;box._html=html}
+  const b=$('#qOk');if(b)b.onclick=()=>{readForm();ED.exp.valide=true;renderQuestions();autosave(0);render()};
+}
+async function renderPieces(){
+  const P=$('#edPieces');const ps=ED.exp.pieces||[];
+  P.innerHTML=ps.map((p,k)=>`<div class="piece" data-k="${k}">${p.uploading?'<div class="spin" style="margin:46px auto"></div>':''}<button class="del" data-k="${k}">✕</button></div>`).join('')+`<label class="piece add" for="fileAddCam">📷<br>Photo</label><label class="piece add" for="fileAdd">📄<br>Document</label>`;
+  const els=P.querySelectorAll('.piece[data-k]');
+  for(let k=0;k<ps.length;k++){
+    const p=ps[k];const u=p.localUrl||await Store.imageUrl(p.ref).catch(()=>'');
+    if(!els[k])continue;
+    els[k].style.backgroundImage=`url("${u}")`;
+    els[k].onclick=ev=>{if(ev.target.classList.contains('del'))return;showLb(u,ED.exp.libelle||'Justificatif')};
+    els[k].querySelector('.del').onclick=async()=>{
+      if(p.uploading)return;
+      const b=els[k].querySelector('.del');
+      if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='?';b.style.background='var(--bad)';toast('Touchez encore pour retirer cette pièce');setTimeout(()=>{b.dataset.c='';b.textContent='✕';b.style.background=''},3000);return}
+      ED.exp.pieces.splice(ED.exp.pieces.indexOf(p),1);
+      Store.delImage(p.ref).catch(()=>{});
+      renderPieces();renderQuestions();autosave(0);
+    };
+  }
+}
+/* envoie les images tout de suite et les rattache à la dépense */
+async function attachBlobs(blobs){
+  const exp=ED.exp;exp.pieces=exp.pieces||[];
+  const items=blobs.map(b=>({ref:null,size:b.size,uploading:true,localUrl:URL.createObjectURL(b),_b:b}));
+  exp.pieces.push(...items);renderPieces();
+  for(const it of items){
+    try{it.ref=await Store.putImage(it._b)}catch(e){toast('Envoi de la photo impossible : '+(e.message||e.code||'erreur'),4000);exp.pieces.splice(exp.pieces.indexOf(it),1)}
+    it.uploading=false;delete it._b;
+  }
+  // ne garder que les champs utiles pour le stockage
+  exp.pieces=exp.pieces.map(p=>p.localUrl?{ref:p.ref,size:p.size,localUrl:p.localUrl}:p);
+  if(ED&&ED.exp===exp){renderPieces();renderQuestions()}
+  Saver.queue(cleanExp(exp),0);
+}
+function cleanExp(e){const c=JSON.parse(JSON.stringify(e));c.pieces=(c.pieces||[]).filter(p=>p.ref).map(p=>({ref:p.ref,size:p.size}));return c}
+function syncForm(){
+  const e=ED.exp;
+  $('#edDate').value=e.date||'';$('#edMois').value=e.mois||S.month;
+  $('#edLib').value=e.libelle||'';$('#edFour').value=e.fournisseur||'';
+  $('#edTtc').value=fmtIn(e.ttc);$('#edTva').value=fmtIn(e.tva);$('#edHt').value=fmtIn(e.ht);
+  $('#edNuits').value=e.nuits||'';$('#edRHt').value=fmtIn(e.repasHt);$('#edRTva').value=fmtIn(e.repasTva);
+  $('#edLitres').value=fmtIn(e.litres);$('#edPl').value=e.prixLitre!=null?String(e.prixLitre).replace('.',','):'';
+  $('#edRem').value=e.remarque||'';
+  $('#edHotel').classList.toggle('hidden',e.cat!=='hotel');
+  $('#edFuel').classList.toggle('hidden',e.cat!=='carburant');
+  $('#lblTtc').textContent=e.cat==='hotel'?'Hébergement TTC €':'Montant TTC €';
+  showCol();renderQuestions();
+}
+function readForm(){
+  const e=ED.exp;
+  e.date=$('#edDate').value||null;e.mois=$('#edMois').value||(e.date?e.date.slice(0,7):S.month);
+  e.libelle=$('#edLib').value.trim();e.fournisseur=$('#edFour').value.trim();
+  e.ttc=num($('#edTtc').value);e.tva=num($('#edTva').value);e.ht=num($('#edHt').value);
+  e.nuits=num($('#edNuits').value);e.repasHt=num($('#edRHt').value);e.repasTva=num($('#edRTva').value);
+  e.litres=num($('#edLitres').value);e.prixLitre=num($('#edPl').value);e.remarque=$('#edRem').value.trim();
+}
+function showCol(){
+  const e={...ED.exp};
+  if(e.ttc==null){$('#edCol').innerHTML='';return}
+  const c=columns(e,S.settings.veh);
+  $('#edCol').innerHTML='Dans le fichier compta : '+Object.keys(c).map(k=>`<b>${k}</b> ${COLNAMES[k]} = ${k==='J'?c[k]:eur(c[k])}`).join(' · ')+` → total ligne <b>${eur(lineTotal(e,S.settings.veh))}</b>`;
+}
+['#edTtc','#edTva'].forEach(s=>$(s).addEventListener('input',()=>{const t=num($('#edTtc').value),v=num($('#edTva').value);if(t!=null&&v!=null)$('#edHt').value=fmtIn(t-v);else if(v==null)$('#edHt').value=''}));
+['#edLitres','#edPl'].forEach(s=>$(s).addEventListener('input',()=>{const l=num($('#edLitres').value),p=num($('#edPl').value);if(l&&p&&!num($('#edTtc').value))$('#edTtc').value=fmtIn(l*p)}));
+$('#edMois').addEventListener('input',()=>{if(ED)ED.moisManual=true});
+$('#edDate').addEventListener('change',()=>{const d=$('#edDate').value;if(d&&ED&&!ED.moisManual)$('#edMois').value=d.slice(0,7)});
+// toute saisie dans la fiche = sauvegarde automatique
+['input','change'].forEach(t=>$('#ovEdit').addEventListener(t,ev=>{
+  if(!ED||!ev.target.matches('.in'))return;
+  readForm();showCol();renderQuestions();autosave(t==='change'?0:700);
+}));
+
+function openEdit(exp,isNew=false){
+  ED={exp:JSON.parse(JSON.stringify(exp)),isNew,moisManual:false,touched:false};
+  ED.exp.pieces=ED.exp.pieces||[];
+  $('#edTitle').textContent=isNew?'Nouvelle dépense':'Dépense';
+  setSaved(isNew?'':'· ✓ enregistré');
+  $('#edDel').textContent='🗑 Supprimer';
+  setAi(null);renderCats();syncForm();renderPieces();open('ovEdit');
+  $('#ovEdit .sheet').scrollTop=0;
+}
+async function closeEdit(){
+  if(!ED)return;
+  readForm();
+  const e=ED.exp;
+  const empty=e.ttc==null&&!(e.pieces||[]).length&&!e.libelle&&!e.fournisseur&&!e.remarque;
+  if(ED.isNew&&empty){
+    clearTimeout(Saver.timer);Saver.pendingExp=null;await Saver.wait();
+    if(S.exps.some(x=>x.id===e.id))await Store.delExp(e).catch(()=>{});
+    S.exps=S.exps.filter(x=>x.id!==e.id);
+  }else{
+    if(!e.libelle&&e.ttc!=null)e.libelle=({carburant:'diesel',entretien:'entretien',peage_parking:'parking',transport:'transport',hotel:'hotel',repas:'repas',invitation:'invit client',autre:'divers'})[e.cat];
+    Saver.queue(cleanExp(e),0);await Saver.flushNow();
+    if(e.mois&&e.mois!==S.month){toast('Rangée dans la note de '+ymLabel(e.mois));goTo(e.mois)}
+  }
+  ED=null;close('ovEdit');render();
+}
+$('#edClose').onclick=closeEdit;$('#edSave').onclick=closeEdit;
+$('#ovEdit').addEventListener('click',ev=>{if(ev.target.id==='ovEdit')closeEdit()});
+
+function applyAi(r){
+  const e=ED.exp;
+  if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)){e.date=r.date;if(!ED.moisManual)e.mois=r.date.slice(0,7)}
+  if(CATS.some(c=>c.k===r.categorie))e.cat=r.categorie;
+  e.fournisseur=r.fournisseur||e.fournisseur;e.libelle=r.libelle||e.libelle;
+  e.ttc=num(r.ttc);e.tva=num(r.tva);e.ht=num(r.ht);
+  if(e.tva!=null&&e.ttc!=null&&e.ht==null)e.ht=r2(e.ttc-e.tva);
+  e.nuits=num(r.nuits);e.repasHt=num(r.repas_ht);e.repasTva=num(r.repas_tva);
+  e.litres=num(r.litres);e.prixLitre=num(r.prix_litre);
+  e.confiance=r.confiance||'moyenne';e.remarque=r.remarque||e.remarque||'';
+  e.questions=Array.isArray(r.questions)?r.questions.filter(q=>typeof q==='string'&&q.trim()).slice(0,5):[];
+  e.valide=false;
+}
+async function runAi(blobs){
+  if(!blobs||!blobs.length)return;
+  setAi('', '<div class="spin"></div><div>Lecture du justificatif en cours…</div>');
+  const token=ED;
+  try{
+    const r=await analyse(blobs);
+    if(ED!==token)return;
+    readForm();applyAi(r||{});renderCats();syncForm();autosave(0);
+    const n=doubts(ED.exp).all.length;
+    setAi(n?'warn':'ok',n?'⚠️ Ticket lu, mais j\'ai '+n+' question'+(n>1?'s':'')+' (en jaune ci-dessous).':'✅ Ticket lu et enregistré. Vérifie d\'un coup d\'œil, puis touche « Terminé ».');
+  }catch(err){
+    if(ED!==token)return;
+    ED.exp.questions=['Je n\'ai pas pu lire ce justificatif : indique la date, le montant TTC et la catégorie.'];ED.exp.valide=false;renderQuestions();autosave(0);
+    setAi('warn',esc(aiMsg(err&&err.code))+(['no_key','bad_key','not_granted'].includes(err&&err.code)?'':' <button class="btn" style="padding:6px 10px;margin-left:6px" id="aiRetry">Relire</button>'));
+    const rb=$('#aiRetry');if(rb)rb.onclick=()=>runAi(blobs);
+  }
+}
+
+async function onNewFiles(ev){
+  const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+  toast('Préparation de l\'image…',1500);
+  let blobs;try{blobs=await filesToBlobs(files)}catch(e){toast(e.message||'Fichier illisible');return}
+  const today=new Date().toISOString().slice(0,10);
+  openEdit({id:uid(),cat:'autre',date:today,mois:today.slice(0,7),libelle:'',fournisseur:'',ttc:null,tva:null,ht:null,pieces:[],createdAt:Date.now()},true);
+  ED.touched=true;
+  attachBlobs(blobs);
+  runAi(blobs);
+}
+$('#fileNew').addEventListener('change',onNewFiles);$('#fileCam').addEventListener('change',onNewFiles);
+async function onAddFiles(ev){
+  const files=[...ev.target.files];ev.target.value='';if(!files.length||!ED)return;
+  try{const b=await filesToBlobs(files);attachBlobs(b)}catch(e){toast(e.message||'Fichier illisible')}
+}
+$('#fileAdd').addEventListener('change',onAddFiles);$('#fileAddCam').addEventListener('change',onAddFiles);
+$('#btnManual').onclick=()=>{
+  const d=S.month===ymNow()?new Date().toISOString().slice(0,10):S.month+'-01';
+  openEdit({id:uid(),cat:'repas',date:d,mois:S.month,libelle:'',fournisseur:'',ttc:null,tva:null,ht:null,pieces:[],createdAt:Date.now()},true);
+};
+$('#edDel').onclick=async()=>{
+  const b=$('#edDel');
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer la suppression';setTimeout(()=>{b.dataset.c='';if(ED)b.textContent='🗑 Supprimer'},3500);return}
+  b.dataset.c='';
+  clearTimeout(Saver.timer);Saver.pendingExp=null;await Saver.wait();
+  const e=cleanExp(ED.exp);
+  try{await Store.delExp(e);S.exps=S.exps.filter(x=>x.id!==e.id);toast('Dépense supprimée')}catch(err){toast('Suppression impossible')}
+  ED=null;close('ovEdit');render();
+};
+
+/* lightbox */
+function showLb(u,cap){$('#lbImg').src=u;$('#lbCap').textContent=cap+' · touchez pour zoomer';$('#lb').classList.remove('zoom');$('#lb').classList.add('on')}
+$('#lbImg').onclick=()=>$('#lb').classList.toggle('zoom');
+$('#lbX').onclick=()=>$('#lb').classList.remove('on');
+
+/* ---------- settings ---------- */
+$('#btnSettings').onclick=()=>{
+  const s=S.settings;$('#sNom').value=s.nom||'';$('#sPrenom').value=s.prenom||'';$('#sImmat').value=s.immat||'';
+  document.querySelectorAll('#sVeh button').forEach(b=>b.classList.toggle('on',b.dataset.v===(s.veh||'tourisme')));
+  const km=S.km[S.month]||{};const prev=S.km[ymShift(S.month,-1)]||{};$('#bkRes').textContent='';$('#sKey').value=s.apiKey||'';$('#sTestRes').textContent='';
+  $('#sKmTitle').textContent='Kilométrage – '+ymLabel(S.month);
+  $('#sKmPrec').value=km.prec??(prev.fin??'');$('#sKmFin').value=km.fin??'';
+  open('ovSet');
+};
+document.querySelectorAll('#sVeh button').forEach(b=>b.onclick=()=>document.querySelectorAll('#sVeh button').forEach(x=>x.classList.toggle('on',x===b)));
+$('#sSave').onclick=async()=>{
+  const veh=document.querySelector('#sVeh button.on')?.dataset.v||'tourisme';
+  S.settings={...S.settings,nom:$('#sNom').value.trim(),prenom:$('#sPrenom').value.trim(),immat:$('#sImmat').value.trim().toUpperCase(),veh,apiKey:$('#sKey').value.trim()};
+  const km={...(S.km[S.month]||{}),prec:num($('#sKmPrec').value),fin:num($('#sKmFin').value)};S.km[S.month]=km;
+  try{await Store.setKV('settings',S.settings);await Store.setKV('km_'+S.month,km);toast('Réglages enregistrés')}catch(e){toast('Enregistrement impossible')}
+  $('#welcome').classList.add('hidden');close('ovSet');render();
+};
+async function loadKm(ym){if(S.km[ym]!==undefined)return;S.km[ym]=null;try{S.km[ym]=await Store.getKV('km_'+ym)||{}}catch(e){S.km[ym]={}}}
+async function goTo(ym){S.month=ym;try{localStorage.setItem('ndf_month',ym)}catch(e){}await Promise.all([loadKm(S.month),loadKm(ymShift(S.month,-1))]);render()}
+async function goMonth(k){return goTo(ymShift(S.month,k))}
+function pendingMonths(){
+  const ms=[...new Set(S.exps.map(e=>e.mois).filter(Boolean))].sort().reverse();
+  return ms.filter(m=>!(S.km[m]&&S.km[m].envoyee));
+}
+$('#mLbl').onclick=()=>{
+  const ms=[...new Set([ymNow(),S.month,...S.exps.map(e=>e.mois).filter(Boolean)])].sort().reverse();
+  $('#mList').innerHTML=ms.map(m=>{const l=monthExps(m);const t=l.reduce((a,e)=>a+lineTotal(e,S.settings.veh),0);const k=S.km[m]||{};const q=l.filter(e=>doubts(e).all.length).length;
+    return `<button class="mrow ${m===S.month?'cur':''}" data-m="${m}"><div><b>${ymLabel(m)}</b><div class="small">${l.length} dépense${l.length>1?'s':''} · ${eur(t)}${q?` · <span class="qtag">❓ ${q}</span>`:''}</div></div><span class="st ${k.envoyee?'sent':'open'}">${k.envoyee?'Envoyée':'En cours'}</span></button>`}).join('');
+  $('#mList').querySelectorAll('.mrow').forEach(b=>b.onclick=()=>{close('ovMonths');goTo(b.dataset.m)});
+  open('ovMonths');
+};
+$('#mPrev').onclick=()=>goMonth(-1);$('#mNext').onclick=()=>goMonth(1);
+
+/* ---------- exports ---------- */
+let downloadsNs=null;
+function shareSheet(file){
+  // le partage doit partir d'un appui de l'utilisateur : on affiche un bouton dédié
+  return new Promise(res=>{
+    $('#shName').textContent=file.name;open('ovShare');
+    const done=v=>{close('ovShare');res(v)};
+    $('#shGo').onclick=async()=>{
+      try{await navigator.share({files:[file],title:file.name});done(true)}
+      catch(e){if(e&&e.name==='AbortError')return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();done(true)}
+    };
+    $('#shNo').onclick=()=>done(false);
+  });
+}
+async function saveFile(filename,blob){
+  if(downloadsNs){
+    try{await downloadsNs.save({filename,data:blob});return true}
+    catch(e){if(e.code==='declined')return false;throw new Error(e.message||e.code)}
+  }
+  // iPhone / iPad : la feuille de partage permet « Enregistrer dans Fichiers » ou l'envoi par mail
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const types={xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pdf:'application/pdf',zip:'application/zip'};
+  const file=new File([blob],filename,{type:types[filename.split('.').pop()]||'application/octet-stream'});
+  if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]}))return shareSheet(file);
+  // ailleurs : lien de téléchargement classique
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();return true;
+}
+function baseName(){
+  const s=S.settings;const [y,m]=S.month.split('-');
+  const mm=MOIS[+m-1];return `NOTE_DE_FRAIS_${(s.prenom||'').toLowerCase()||'ndf'}_${mm.charAt(0).toUpperCase()+mm.slice(1)}_${y}`.replace(/[^\w\-àâäéèêëîïôöùûüç]/gi,'_');
+}
+function catShort(e){return (e.libelle||catOf(e.cat).l).replace(/[^\wàâäéèêëîïôöùûüç\- ]/gi,'').trim().replace(/\s+/g,'_').slice(0,30)}
+async function blobToB64(b){const buf=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)}
+function imgSize(blob){return new Promise(ok=>{const i=new Image();i.onload=()=>{ok({w:i.naturalWidth,h:i.naturalHeight});URL.revokeObjectURL(i.src)};i.onerror=()=>ok({w:800,h:1000});i.src=URL.createObjectURL(blob)})}
+async function collectPieces(list,progress){
+  const out=[];let k=0,tot=list.reduce((a,e)=>a+(e.pieces||[]).length,0);
+  for(let i=0;i<list.length;i++){
+    const e=list[i];const ps=[];
+    for(const p of e.pieces||[]){progress&&progress(++k,tot);try{const b=await Store.getImageBlob(p.ref);if(b)ps.push({blob:b,...await imgSize(b)})}catch(err){}}
+    out.push(ps);
+  }
+  return out;
+}
+
+async function buildXlsx(progress){
+  await loadScript('exceljs.min.js');
+  const list=monthExps();const veh=S.settings.veh;
+  await loadScript('template.js');const tpl=Uint8Array.from(atob(window.NDF_TEMPLATE_B64),c=>c.charCodeAt(0)).buffer;
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(tpl);
+  const ws=wb.worksheets[0];
+  const s=S.settings;const [y,m]=S.month.split('-').map(Number);const km=S.km[S.month]||{};
+  ws.getCell('E1').value=s.nom||'';ws.getCell('F1').value=(s.nom||'').toLowerCase();
+  ws.getCell('E2').value=s.prenom||'';ws.getCell('F2').value=(s.prenom||'').toLowerCase();
+  ws.getCell('E3').value=new Date(Date.UTC(y,m-1,1));
+  ws.getCell('K1').value=s.immat||'';
+  ws.getCell('K2').value=km.prec??null;ws.getCell('K3').value=km.fin??null;
+  // lignes disponibles 9..52 ; on en ajoute si besoin
+  let last=52;const extra=Math.max(0,list.length-44);
+  if(extra){
+    ws.spliceRows(53,0,...Array.from({length:extra},()=>[]));
+    for(let r=53;r<53+extra;r++){const src=ws.getRow(52);const dst=ws.getRow(r);dst.height=src.height;src.eachCell({includeEmpty:true},(c,col)=>{dst.getCell(col).style=JSON.parse(JSON.stringify(c.style||{}))})}
+    last=52+extra;
+  }
+  const tr=last+1;
+  const COLS='ABCDEFGHIJKLMNOPQ'.split('');
+  for(let r=9;r<=last;r++){
+    for(const c of COLS){if(c==='C')continue;ws.getCell(c+r).value=null}
+    ws.getCell('C'+r).value={formula:`SUM(D${r}:Q${r})-J${r}`};
+  }
+  ws.getCell('A'+tr).value='TOTAUX';
+  ws.getCell('C'+tr).value={formula:`SUM(C9:C${last})`};
+  'DEFGHIJKLMNOPQ'.split('').forEach(c=>ws.getCell(c+tr).value={formula:`SUM(${c}9:${c}${last})`});
+  ws.getCell('B'+tr).value=null;
+  // colonne R : n° de justificatif
+  ws.getColumn('R').width=12;
+  try{ws.unMergeCells('R5:R8')}catch(e){}
+  ws.mergeCells('R5:R8');
+  const h=ws.getCell('R5');h.value='Justificatif';h.style=JSON.parse(JSON.stringify(ws.getCell('B5').style||{}));h.alignment={vertical:'middle',horizontal:'center',wrapText:true};
+  const pieces=await collectPieces(list,progress);
+  for(const ps of pieces)for(const p of ps)p.b64=await blobToB64(p.blob);
+  // onglet Justificatifs
+  const js=wb.addWorksheet('Justificatifs');
+  js.getColumn(1).width=14;js.getColumn(2).width=82;
+  js.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2}};
+  js.getCell('A1').value='Justificatifs – '+ymLabel(S.month)+' – '+[s.prenom,s.nom].filter(Boolean).join(' ');
+  js.getCell('A1').font={bold:true,size:14};
+  let jr=3;const anchors=[];
+  list.forEach((e,i)=>{
+    anchors[i]=jr;
+    const rowNo=9+i;
+    js.getCell('A'+jr).value=jNum(i);js.getCell('A'+jr).font={bold:true,size:13,color:{argb:'FF1D4ED8'}};
+    js.getCell('B'+jr).value=`${dFr(e.date)} · ${e.libelle||catOf(e.cat).l} · ${e.fournisseur||''} · ${eur(lineTotal(e,veh))}`+(e.remarque?' · '+e.remarque:'');
+    js.getCell('B'+jr).font={bold:true,size:12};
+    for(const c of ['A','B'])js.getCell(c+jr).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF0FF'}};
+    jr++;
+    js.getCell('A'+jr).value={formula:`HYPERLINK("#'${ws.name}'!A${rowNo}","↩ ligne ${rowNo}")`,result:'↩ ligne '+rowNo};
+    js.getCell('A'+jr).font={color:{argb:'FF1D4ED8'},underline:true};
+    const ps=pieces[i];
+    if(!ps.length){js.getCell('B'+jr).value='(aucune pièce jointe)';js.getCell('B'+jr).font={italic:true,color:{argb:'FFC62828'}};jr+=2;return}
+    for(const p of ps){
+      const W=Math.min(560,p.w),H=Math.round(p.h*W/p.w);
+      const id=wb.addImage({base64:'data:image/jpeg;base64,'+p.b64,extension:'jpeg'});
+      js.addImage(id,{tl:{col:1,row:jr-1},ext:{width:W,height:H}});
+      jr+=Math.ceil(H/20)+1;
+    }
+    jr++;
+  });
+  // remplir les lignes
+  list.forEach((e,i)=>{
+    const r=9+i;const c=columns(e,veh);
+    const [yy,mm,dd]=(e.date||S.month+'-01').split('-').map(Number);
+    ws.getCell('A'+r).value=new Date(Date.UTC(yy,mm-1,dd));
+    ws.getCell('B'+r).value=e.libelle||catOf(e.cat).l;
+    for(const k in c)ws.getCell(k+r).value=c[k];
+    const cell=ws.getCell('R'+r);
+    cell.value={formula:`HYPERLINK("#'Justificatifs'!A${anchors[i]}","${jNum(i)}")`,result:jNum(i)};
+    cell.font={color:{argb:'FF1D4ED8'},underline:true,bold:true};cell.alignment={horizontal:'center'};
+    if(e.remarque){ws.getCell('B'+r).note=e.remarque}
+  });
+  return {wb,ws,list};
+}
+async function exportXlsx(){
+  const st=$('#exStatus');
+  st.className='ai';st.innerHTML='<div class="spin"></div><div id="exProg">Préparation du fichier Excel…</div>';
+  try{
+    const {wb}=await buildXlsx((k,t)=>{const p=$('#exProg');if(p)p.textContent='Ajout des justificatifs '+k+'/'+t+'…'});
+    const buf=await wb.xlsx.writeBuffer();
+    const ok=await saveFile(baseName()+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    st.className='ai '+(ok?'ok':'warn');st.textContent=ok?'Fichier Excel prêt : '+baseName()+'.xlsx. Une fois envoyé, touche « Marquer la note comme envoyée ».':'Téléchargement annulé.';
+  }catch(e){st.className='ai bad';st.textContent='Erreur : '+(e.message||e)}
+}
+const nbsp=t=>t.replace(/\u202f|\u00a0/g,' ');
+async function buildPdf(progress){
+  await loadScript('jspdf.umd.min.js');
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const list=monthExps();const veh=S.settings.veh;const s=S.settings;
+  const pieces=await collectPieces(list,progress);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Justificatifs - note de frais '+ymLabel(S.month),14,18);
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);
+  doc.text([s.prenom,s.nom].filter(Boolean).join(' ')+(s.immat?'  -  '+s.immat:''),14,25);
+  let y=34;
+  const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('N°',14,y);doc.text('Date',26,y);doc.text('Libellé / fournisseur',48,y);doc.text('Catégorie',124,y);doc.text('TTC',196,y,{align:'right'});doc.setDrawColor(180);doc.line(14,y+2,196,y+2);y+=8;doc.setFont('helvetica','normal')};
+  head();
+  let tot=0;
+  list.forEach((e,i)=>{
+    if(y>282){doc.addPage();y=20;head()}
+    const t=lineTotal(e,veh);tot+=t;
+    doc.text(jNum(i),14,y);doc.text(dFr(e.date),26,y);
+    doc.text(doc.splitTextToSize((e.libelle||'')+(e.fournisseur?' - '+e.fournisseur:''),74)[0],48,y);
+    doc.text(catOf(e.cat).l,124,y);
+    if(!pieces[i].length){doc.setTextColor(198,40,40);doc.text('sans pièce',156,y);doc.setTextColor(0)}
+    doc.text(nbsp(eur(t)),196,y,{align:'right'});
+    y+=6.5;
+  });
+  doc.line(14,y-3,196,y-3);doc.setFont('helvetica','bold');doc.text('Total TTC',124,y+2);doc.text(nbsp(eur(tot)),196,y+2,{align:'right'});
+  for(let i=0;i<list.length;i++){
+    const e=list[i];
+    for(let j=0;j<pieces[i].length;j++){
+      const p=pieces[i][j];
+      doc.addPage();
+      doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(0);
+      doc.text(`${jNum(i)}${pieces[i].length>1?' ('+(j+1)+'/'+pieces[i].length+')':''}   ${dFr(e.date)}   ${e.libelle||''}   ${nbsp(eur(lineTotal(e,veh)))}`,14,14);
+      doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+      const sub=[e.fournisseur,catOf(e.cat).l,e.remarque].filter(Boolean).join(' - ');
+      doc.text(doc.splitTextToSize(sub,182).slice(0,2),14,20);
+      const maxW=182,maxH=258;const k=Math.min(maxW/p.w,maxH/p.h);
+      doc.addImage('data:image/jpeg;base64,'+await blobToB64(p.blob),'JPEG',14+(maxW-p.w*k)/2,30,p.w*k,p.h*k);
+    }
+  }
+  return doc;
+}
+async function exportPdf(){
+  const st=$('#exStatus');st.className='ai';st.innerHTML='<div class="spin"></div><div id="exProg">Préparation du PDF…</div>';
+  try{
+    const doc=await buildPdf((k,t)=>{const p=$('#exProg');if(p)p.textContent='Justificatifs '+k+'/'+t+'…'});
+    const ok=await saveFile(baseName()+'_justificatifs.pdf',doc.output('blob'));
+    st.className='ai '+(ok?'ok':'warn');st.textContent=ok?'PDF prêt : '+baseName()+'_justificatifs.pdf':'Téléchargement annulé.';
+  }catch(e){st.className='ai bad';st.textContent='Erreur : '+(e.message||e)}
+}
+async function exportZip(){
+  const st=$('#exStatus');st.className='ai';st.innerHTML='<div class="spin"></div><div id="exProg">Préparation du ZIP…</div>';
+  try{
+    await loadScript('jszip.min.js');
+    const zip=new JSZip();const list=monthExps();const veh=S.settings.veh;
+    const pieces=await collectPieces(list,(k,t)=>{const p=$('#exProg');if(p)p.textContent='Justificatifs '+k+'/'+t+'…'});
+    const lines=['N°;Date;Libellé;Fournisseur;Catégorie;Total TTC;Fichiers;Remarque'];
+    list.forEach((e,i)=>{
+      const names=pieces[i].map((p,j)=>`${jNum(i)}_${e.date||''}_${catShort(e)}_${String(lineTotal(e,veh).toFixed(2)).replace('.',',')}EUR${pieces[i].length>1?'_p'+(j+1):''}.jpg`);
+      pieces[i].forEach((p,j)=>zip.file(names[j],p.blob));
+      lines.push([jNum(i),dFr(e.date),e.libelle||'',e.fournisseur||'',catOf(e.cat).l,lineTotal(e,veh).toFixed(2).replace('.',','),names.join(' + ')||'aucun',e.remarque||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'));
+    });
+    zip.file('liste_des_justificatifs.csv','﻿'+lines.join('\r\n'));
+    const blob=await zip.generateAsync({type:'blob'});
+    const ok=await saveFile(baseName()+'_scans.zip',blob);
+    st.className='ai '+(ok?'ok':'warn');st.textContent=ok?'ZIP prêt : '+baseName()+'_scans.zip':'Téléchargement annulé.';
+  }catch(e){st.className='ai bad';st.textContent='Erreur : '+(e.message||e)}
+}
+function renderSent(){const k=S.km[S.month]||{};$('#exSent').textContent=k.envoyee?'↩️ Rouvrir la note (envoyée le '+dFr(k.envoyeeLe)+')':'✅ Marquer la note comme envoyée à la compta'}
+$('#exSent').onclick=async()=>{
+  const k={...(S.km[S.month]||{})};
+  if(k.envoyee){k.envoyee=false;k.envoyeeLe=null}else{k.envoyee=true;k.envoyeeLe=new Date().toISOString().slice(0,10)}
+  S.km[S.month]=k;
+  try{await Store.setKV('km_'+S.month,k);toast(k.envoyee?'Note marquée comme envoyée':'Note rouverte')}catch(e){toast('Enregistrement impossible')}
+  renderSent();render();
+};
+async function exportAll(){
+  const st=$('#exStatus');st.className='ai';st.innerHTML='<div class="spin"></div><div id="exProg">Préparation du fichier Excel…</div>';
+  try{
+    const {wb}=await buildXlsx((k,t)=>{const p=$('#exProg');if(p)p.textContent='Excel : justificatif '+k+'/'+t+'…'});
+    const xbuf=await wb.xlsx.writeBuffer();
+    const doc=await buildPdf((k,t)=>{const p=$('#exProg');if(p)p.textContent='PDF : justificatif '+k+'/'+t+'…'});
+    $('#exProg').textContent='Assemblage…';
+    await loadScript('jszip.min.js');
+    const zip=new JSZip();
+    zip.file(baseName()+'.xlsx',xbuf);
+    zip.file(baseName()+'_justificatifs.pdf',doc.output('arraybuffer'));
+    const blob=await zip.generateAsync({type:'blob'});
+    const ok=await saveFile(baseName()+'.zip',blob);
+    if(ok){st.className='ai ok';st.innerHTML='✅ <div><b>'+esc(baseName())+'.zip</b> est prêt : il contient le fichier Excel et le PDF des justificatifs. Joins-le à ton mail pour la compta.'+((S.km[S.month]||{}).envoyee?'':'<br><button class="btn" id="exSentNow" style="margin-top:8px;padding:8px 12px">✅ Marquer la note comme envoyée</button>')+'</div>';
+      const b=$('#exSentNow');if(b)b.onclick=()=>$('#exSent').click();}
+    else{st.className='ai warn';st.textContent='Téléchargement annulé.'}
+  }catch(e){st.className='ai bad';st.textContent='Erreur : '+(e.message||e)}
+}
+$('#exAll').onclick=exportAll;
+$('#btnExportOpen').onclick=()=>{
+  const list=monthExps();const veh=S.settings.veh;const s=S.settings;const km=S.km[S.month]||{};
+  const miss=[];
+  if(!s.nom||!s.prenom)miss.push('nom et prénom');
+  if(!s.immat)miss.push('immatriculation');
+  if(km.prec==null||km.fin==null)miss.push('kilométrage du mois');
+  const noPiece=list.filter(e=>!e.pieces||!e.pieces.length).length;
+  const low=list.filter(e=>doubts(e).all.length).length;
+  const tot=list.reduce((a,e)=>a+lineTotal(e,veh),0);
+  $('#exTitle').textContent='Note de frais – '+ymLabel(S.month);
+  $('#exCheck').innerHTML=`<div style="display:flex;justify-content:space-between"><b>${list.length} dépense${list.length>1?'s':''}</b><b>${eur(tot)}</b></div>`+
+    (miss.length?`<div class="hint" style="color:var(--warn)">⚠️ À compléter dans ⚙️ Réglages : ${miss.join(', ')}.</div>`:'<div class="hint" style="color:var(--ok)">✓ En-tête complet (nom, immatriculation, kilométrage).</div>')+
+    (noPiece?`<div class="hint" style="color:var(--warn)">⚠️ ${noPiece} dépense(s) sans justificatif.</div>`:'')+
+    (low?`<div class="hint" style="color:var(--warn)">❓ ${low} dépense(s) avec des questions en attente (surlignées en jaune).</div>`:'');
+  renderSent();
+  $('#exStatus').className='ai hidden';
+  ['#exAll','#exXlsx','#exPdf','#exZip'].forEach(b=>$(b).disabled=!list.length);
+  open('ovExp');
+};
+$('#exXlsx').onclick=exportXlsx;$('#exPdf').onclick=exportPdf;$('#exZip').onclick=exportZip;
+
+$('#sTest').onclick=async()=>{
+  const out=$('#sTestRes');const key=$('#sKey').value.trim();
+  if(!key){out.textContent='Colle d\'abord ta clé.';return}
+  out.style.color='';out.textContent='Test en cours…';
+  try{await callClaude([{type:'text',text:'Réponds seulement : OK'}],10,key);out.style.color='var(--ok)';out.textContent='✅ Clé valide. Touche « Enregistrer ».'}
+  catch(e){out.style.color='var(--bad)';out.textContent='❌ '+aiMsg(e.code)+(e.message?' ('+e.message+')':'')}
+};
+/* ---------- sauvegarde locale ---------- */
+$('#bkSave').onclick=async()=>{
+  const out=$('#bkRes');out.style.color='';out.textContent='Préparation de la sauvegarde…';
+  try{
+    await loadScript('jszip.min.js');
+    const kv=await Store.allKV();delete kv.acces;
+    const zip=new JSZip();const refs=new Set();
+    Object.values(kv).forEach(v=>{if(v&&v.kind==='exp')(v.pieces||[]).forEach(p=>p.ref&&refs.add(p.ref))});
+    let n=0,miss=0;
+    for(const ref of refs){out.textContent='Photos '+(++n)+'/'+refs.size+'…';try{const b=await Store.getImageBlob(ref);if(b)zip.file('photos/'+ref+'.jpg',b);else miss++}catch(e){miss++}}
+    const nExp=Object.values(kv).filter(v=>v&&v.kind==='exp').length;
+    zip.file('sauvegarde.json',JSON.stringify({app:'mes-notes-de-frais',version:1,date:new Date().toISOString(),donnees:kv}));
+    const d=new Date();const who=(S.settings.prenom||'').toLowerCase().replace(/[^a-z0-9àâäéèêëîïôöùûüç-]/gi,'');
+    const name=`sauvegarde_notes_de_frais${who?'_'+who:''}_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.zip`;
+    const ok=await saveFile(name,await zip.generateAsync({type:'blob'}));
+    out.style.color=ok?'var(--ok)':'';
+    out.textContent=ok?`✅ Sauvegarde enregistrée : ${name} (${nExp} dépense${nExp>1?'s':''}, ${refs.size-miss} photo${refs.size-miss>1?'s':''}, réglages et kilométrages).`+(miss?` ⚠️ ${miss} photo(s) introuvable(s).`:''):'Sauvegarde annulée.';
+  }catch(e){out.style.color='var(--bad)';out.textContent='Erreur : '+(e.message||e.code||e)}
+};
+$('#bkFile').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  const out=$('#bkRes');out.style.color='';out.textContent='Lecture de la sauvegarde…';
+  try{
+    await loadScript('jszip.min.js');
+    const zip=await JSZip.loadAsync(f);
+    const jf=zip.file('sauvegarde.json');if(!jf)throw new Error('ce fichier n\'est pas une sauvegarde de l\'application');
+    const data=JSON.parse(await jf.async('string')).donnees||{};
+    const existing=new Set(S.exps.map(e=>e.id));
+    let nExp=0,nSkip=0,nPh=0;const map={};
+    // réglages et kilométrages
+    if(data.settings){S.settings={...S.settings,...data.settings};await Store.setKV('settings',S.settings)}
+    for(const k of Object.keys(data).filter(k=>k.startsWith('km_'))){await Store.setKV(k,data[k]);S.km[k.slice(3)]=data[k]}
+    // dépenses (on n'écrase pas celles qui existent déjà)
+    const exps=Object.values(data).filter(v=>v&&v.kind==='exp');
+    for(let i=0;i<exps.length;i++){
+      const e=exps[i];
+      if(existing.has(e.id)){nSkip++;continue}
+      out.textContent='Restauration '+(i+1)+'/'+exps.length+'…';
+      const pieces=[];
+      for(const p of e.pieces||[]){
+        const zf=zip.file('photos/'+p.ref+'.jpg');if(!zf)continue;
+        if(!map[p.ref]){map[p.ref]=await Store.putImage(new Blob([await zf.async('arraybuffer')],{type:'image/jpeg'}));nPh++}
+        pieces.push({ref:map[p.ref],size:p.size});
+      }
+      const {kind,...rest}=e;await Store.saveExp({...rest,pieces});nExp++;
+    }
+    if(Store._reload)await Store._reload();
+    out.style.color='var(--ok)';
+    out.textContent=`✅ Sauvegarde rappelée : réglages et kilométrages rechargés, ${nExp} dépense${nExp>1?'s':''} et ${nPh} photo${nPh>1?'s':''} ajoutée${nExp>1?'s':''}`+(nSkip?`, ${nSkip} déjà présente${nSkip>1?'s':''} (non modifiée${nSkip>1?'s':''})`:'')+'.';
+    $('#sNom').value=S.settings.nom||'';$('#sPrenom').value=S.settings.prenom||'';$('#sImmat').value=S.settings.immat||'';
+    document.querySelectorAll('#sVeh button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.settings.veh||'tourisme')));
+    const km=S.km[S.month]||{};$('#sKmPrec').value=km.prec??'';$('#sKmFin').value=km.fin??'';
+    render();
+  }catch(e){out.style.color='var(--bad)';out.textContent='Impossible de rappeler la sauvegarde : '+(e.message||e.code||e)}
+};
+
+/* ---------- boot ---------- */
+(async function boot(){
+  render();
+  await Store.init();
+  if(Store.mode!=='cloud')banner(Store.noAccess?'Ton accès ne permet pas encore d\'enregistrer dans ton compte : demande à la personne qui t\'a partagé l\'application de te mettre en « Contributeur ». En attendant, tes données restent dans ce navigateur.':(Store.mode==='local'?'Tes données sont gardées sur cet appareil. Pense à 💾 Sauvegarder de temps en temps (⚙️ Réglages).':'Stockage indisponible : les données seront perdues à la fermeture.'));
+  try{downloadsNs=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){downloadsNs=null}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  initSample().then(()=>{if(!(sampleFn&&sampleImgs))$('#apiCard').classList.remove('hidden')});
+  try{const st=await Store.getKV('settings');if(st)S.settings={...S.settings,...st}}catch(e){}
+  if(!S.settings.nom&&!S.settings.prenom){$('#welcome').classList.remove('hidden');$('#btnSettings').click()}
+  await Promise.all([loadKm(S.month),loadKm(ymShift(S.month,-1))]);
+  let first=true;
+  Store.listenExpenses(async list=>{
+    S.exps=list;
+    if(first){first=false;
+      await Promise.all([...new Set(list.map(e=>e.mois).filter(Boolean))].map(loadKm));
+      let last=null;try{last=localStorage.getItem('ndf_month')}catch(e){}
+      const pend=pendingMonths();
+      const target=(last&&(list.some(e=>e.mois===last)||last===ymNow()))?last:(pend[0]||ymNow());
+      if(target!==S.month){await goTo(target);return}
+    }
+    render();
+  });
+  render();
+})();
+window.__ndf={doubts,goTo,S,Store,buildXlsx,buildPdf,columns,lineTotal,monthExps,render};
+</script>
+</body>
+</html>
