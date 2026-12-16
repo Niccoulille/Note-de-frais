@@ -59,6 +59,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted
 .amt{font-weight:800;text-align:right;white-space:nowrap}
 .amt .j{display:block;font-size:11px;font-weight:700;color:var(--brand);margin-top:2px}
 .warnDot{color:var(--warn);font-weight:800}
+.lhead{font-size:12.5px;font-weight:800;color:var(--brand2);margin:6px 4px 0;text-transform:none}
 .empty{text-align:center;color:var(--muted);padding:30px 10px;background:var(--card);border-radius:14px;border:1px dashed var(--line)}
 .export{display:grid;gap:8px;margin-top:8px}
 .fabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:10px;width:calc(100% - 28px);max-width:612px}
@@ -166,6 +167,7 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:1
     <button class="btn" id="btnManual">✍️ Saisie manuelle</button>
     <button class="btn" id="btnExportOpen">📤 Envoyer à la compta</button>
   </div>
+  <label class="btn hidden" id="btnMonthReleve" for="fileMonthReleve" style="cursor:pointer;margin:-4px 0 14px;background:#f4f7ff;border-color:#bcd0ff;color:var(--brand2)"></label>
 
   <h2 id="listTitle">Dépenses</h2>
   <div class="list" id="list"></div>
@@ -178,6 +180,9 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:1
 <input type="file" id="fileCam" class="vh" accept="image/*,.heic,.heif" capture="environment">
 <input type="file" id="fileNew" class="vh" accept="image/*,.heic,.heif,application/pdf" multiple>
 <input type="file" id="fileAdd" class="vh" accept="image/*,.heic,.heif,application/pdf" multiple>
+<input type="file" id="fileReleve" class="vh" accept="application/pdf,image/*,.heic,.heif">
+<input type="file" id="fileReleveCam" class="vh" accept="image/*,.heic,.heif" capture="environment">
+<input type="file" id="fileMonthReleve" class="vh" accept="application/pdf,image/*,.heic,.heif" multiple>
 <input type="file" id="fileAddCam" class="vh" accept="image/*,.heic,.heif" capture="environment">
 
 <!-- Edit sheet -->
@@ -185,6 +190,13 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:1
   <div class="hd"><h3><span id="edTitle">Dépense</span><span class="saved" id="edSaved"></span></h3><button class="x" id="edClose">✕</button></div>
   <div id="aiBox" class="ai hidden"></div>
   <div id="edQ"></div>
+  <div class="card hidden" id="edReleve" style="border-color:#bcd0ff;background:#f4f7ff">
+    <div style="font-weight:700">🏦 Relevé bancaire</div>
+    <div class="hint" id="edReleveTxt"></div>
+    <label class="btn primary" for="fileReleve" style="cursor:pointer;margin-top:8px;width:100%">🏦 Associer le relevé bancaire</label>
+    <label class="btn ghost" for="fileReleveCam" style="cursor:pointer;margin-top:4px;width:100%;padding:8px;font-size:13.5px">📷 ou photographier le relevé</label>
+    <button class="btn hidden" id="edReblur" style="width:100%;margin-top:6px;background:#fff8e1;border-color:#f2b705;color:#7a4b00">🔒 Flouter le relevé déjà joint</button>
+  </div>
   <div class="card">
     <div class="pieces" id="edPieces"></div>
     <div class="hint">Tout est enregistré automatiquement. Touchez une image pour l'agrandir. Ajoutez une pièce complémentaire (ex. relevé bancaire pour une photo de pompe).</div>
@@ -196,14 +208,33 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:1
       <div><label class="f">Date</label><input class="in" type="date" id="edDate"></div>
       <div><label class="f">Note de frais du mois</label><input class="in" type="month" id="edMois"></div>
     </div>
+    <div id="edCatch" class="hidden" style="margin-top:8px;background:#eef6ff;border:1px solid #bcd0ff;border-radius:12px;padding:9px 11px;font-size:13.5px;color:var(--brand2)"></div>
     <label class="f">Libellé</label>
     <input class="in" id="edLib" placeholder="ex. diesel, hotel, repas, parking…">
     <label class="f">Fournisseur</label>
     <input class="in" id="edFour" placeholder="ex. Intermarché Clermont">
+    <div id="edRepas" class="hidden">
+      <label class="f">Ce repas est…</label>
+      <div class="seg" id="edRepasSeg"><button data-v="repas">🍽️ Repas classique</button><button data-v="invitation">🤝 Invitation client</button></div>
+      <div id="edClientBox" class="hidden">
+        <label class="f">Client invité (société)</label>
+        <input class="in" id="edClient" placeholder="ex. Imprimerie MEP">
+        <label class="f">Personne(s) invitée(s) — facultatif</label>
+        <input class="in" id="edInvites" placeholder="ex. M. Dupont (directeur)">
+      </div>
+    </div>
     <div class="grid3" id="edAmts">
       <div><label class="f" id="lblTtc">Montant TTC €</label><input class="in" inputmode="decimal" id="edTtc"></div>
       <div><label class="f">TVA €</label><input class="in" inputmode="decimal" id="edTva"></div>
       <div><label class="f">HT €</label><input class="in" inputmode="decimal" id="edHt"></div>
+    </div>
+    <div id="edTvaCalc" class="hidden" style="margin-top:8px;background:#f4f7ff;border:1px solid #bcd0ff;border-radius:12px;padding:9px 11px">
+      <div style="font-size:13.5px;color:var(--brand2)">TVA absente du ticket ? Je peux la calculer à partir du TTC :</div>
+      <div class="row" style="margin-top:6px;align-items:center">
+        <select class="in" id="edTvaRate" style="padding:8px"><option value="20">20 %</option><option value="10">10 %</option><option value="5.5">5,5 %</option><option value="2.1">2,1 %</option></select>
+        <button class="btn" id="edTvaGo" style="padding:9px 10px">🧮 Calculer la TVA</button>
+      </div>
+      <div class="hint" id="edTvaHint"></div>
     </div>
     <div id="edHotel" class="hidden">
       <div class="grid3">
@@ -263,7 +294,7 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:1
     <div style="font-weight:700">Lecture automatique des tickets</div>
     <label class="f">Clé API Claude (facultatif)</label>
     <input class="in" id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…">
-    <div class="hint">Sans clé, tu saisis les montants à la main. Avec une clé API Anthropic (console.anthropic.com), la photo du ticket est envoyée à Claude pour être lue (quelques centimes par ticket). La clé reste sur cet appareil.</div>
+    <div class="hint">Sans clé, la lecture se fait sur le téléphone : gratuite et hors ligne, mais moins fiable (vérifie les montants). Avec une clé API Anthropic (console.anthropic.com), la photo du ticket est envoyée à Claude pour être lue (quelques centimes par ticket). La clé reste sur cet appareil.</div>
     <button class="btn" style="width:100%;margin-top:8px" id="sTest">Tester la clé</button>
     <div id="sTestRes" class="hint"></div>
   </div>
@@ -291,7 +322,7 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:1
     <button class="btn" id="exZip">🗂 ZIP des scans (images numérotées)</button>
     <button class="btn" id="exSent">✅ Marquer la note comme envoyée à la compta</button>
   </div>
-  <div class="hint" style="margin-top:10px">Le fichier Excel reprend votre modèle. Chaque ligne a un numéro de justificatif (J01, J02…) cliquable qui ouvre la photo correspondante dans l'onglet « Justificatifs ». Le PDF et le ZIP utilisent les mêmes numéros.</div>
+  <div class="hint" style="margin-top:10px">Dans l'Excel, chaque justificatif a son onglet (J01, J02…) avec la photo en grand : un clic sur J01 dans la colonne « Justificatif » l'ouvre, et l'onglet J01 en bas aussi. Le PDF et le ZIP utilisent les mêmes numéros.</div>
   <div id="exStatus" class="ai hidden" style="margin-top:10px"></div>
 </div></div>
 
@@ -308,9 +339,27 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:1
   <button class="btn ghost" style="width:100%;margin-top:6px" id="shNo">Annuler</button>
 </div></div>
 
+<div class="ov" id="ovRlv"><div class="sheet">
+  <div class="hd"><h3>🏦 Extrait de relevé</h3><button class="x" id="rlvX">✕</button></div>
+  <div id="rlvInfo" class="ai" style="display:block;line-height:1.45"></div>
+  <div id="rlvBox" style="max-height:52vh;overflow:auto;border-radius:12px;border:1px solid var(--line);background:#fff"><img id="rlvImg" alt="Relevé" style="width:100%;display:block;cursor:crosshair"></div>
+  <div class="grid3" style="grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px">
+    <button class="btn" id="rlvPrev" style="padding:9px 4px" aria-label="Page précédente">‹</button>
+    <button class="btn" id="rlvUp" style="padding:9px 4px" aria-label="Monter le cadre">▲</button>
+    <button class="btn" id="rlvDown" style="padding:9px 4px" aria-label="Descendre le cadre">▼</button>
+    <button class="btn" id="rlvSmall" style="padding:9px 4px" aria-label="Réduire le cadre">➖</button>
+    <button class="btn" id="rlvBig" style="padding:9px 4px" aria-label="Agrandir le cadre">➕</button>
+    <button class="btn" id="rlvNext" style="padding:9px 4px" aria-label="Page suivante">›</button>
+  </div>
+  <div class="row" style="margin-top:6px;align-items:center"><span class="hint" style="flex:2;margin:0">Début de la zone grisée (liste des opérations) :</span><button class="btn" id="rlvHeadLess" style="padding:8px 4px">Zone ▲</button><button class="btn" id="rlvHeadMore" style="padding:8px 4px">Zone ▼</button></div>
+  <div class="hint" style="text-align:center"><span id="rlvPage"></span> · Dans la liste, seule la ligne encadrée reste lisible. Touche l'image pour déplacer le cadre bleu.</div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="rlvNo">Annuler</button><button class="btn primary" id="rlvOk">✅ Joindre cet extrait</button></div>
+</div></div>
+
 <div class="lb" id="lb"><button class="x" id="lbX">✕</button><img id="lbImg" alt=""><div class="cap" id="lbCap">Touchez l'image pour zoomer</div></div>
 <div class="toast" id="toast"></div>
 
+<script src="lecture.js"></script>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -447,7 +496,8 @@ const S={month:ymNow(),exps:[],settings:{nom:'',prenom:'',immat:'',veh:'tourisme
 function banner(m){const b=$('#banner');if(!m){b.classList.add('hidden');return}b.textContent=m;b.classList.remove('hidden')}
 
 function monthExps(ym=S.month){
-  return S.exps.filter(e=>e.mois===ym).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0));
+  // les oublis des mois précédents d'abord, puis les dépenses du mois, par date
+  return S.exps.filter(e=>e.mois===ym).sort((a,b)=>(isCatchUp(b)-isCatchUp(a))||(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0));
 }
 function jNum(i){return 'J'+pad(i+1)}
 
@@ -471,14 +521,18 @@ async function render(){
   const dl=list.filter(e=>doubts(e).all.length);
   const td=$('#todo');
   if(dl.length){td.classList.remove('hidden');td.textContent=`❓ ${dl.length} dépense${dl.length>1?'s':''} à compléter : j'ai des questions. Touchez pour répondre.`;td.onclick=()=>openEdit(dl[0])}else td.classList.add('hidden');
+  const pumps=list.filter(e=>isPompe(e)&&!(e.releve&&e.releve.flou));const mb=$('#btnMonthReleve');
+  if(pumps.length){mb.classList.remove('hidden');mb.textContent=`🏦 Associer un relevé bancaire (${pumps.length} photo${pumps.length>1?'s':''} de pompe sans relevé)`}else mb.classList.add('hidden');
   const om=$('#otherMonth');const pend=pendingMonths().filter(m=>m!==S.month);
   if(pend.length){om.classList.remove('hidden');om.textContent='📂 La note de '+ymLabel(pend[0])+' n\'est pas encore envoyée : l\'ouvrir';om.onclick=()=>goTo(pend[0])}else om.classList.add('hidden');
   const L=$('#list');
   if(!list.length){L.innerHTML=`<div class="empty">Aucune dépense ce mois-ci.<br>Touchez <b>📷 Photo</b> pour photographier un ticket, une facture d'hôtel ou l'afficheur de la pompe.</div>`;return}
+  const nC=list.filter(isCatchUp).length;
   L.innerHTML=list.map((e,i)=>{
     const c=catOf(e.cat);const nq=doubts(e).all.length;
-    return `<button class="item ${nq?'doubt':''}" data-id="${e.id}"><div class="thumb" data-ref="${e.pieces&&e.pieces[0]?e.pieces[0].ref:''}">${e.pieces&&e.pieces.length?'':c.i}${e.pieces&&e.pieces.length>1?`<span class="n">${e.pieces.length}</span>`:''}</div>
-    <div class="meta"><div class="l1">${c.i} ${esc(e.libelle||c.l)}</div><div class="l2">${dFr(e.date)} · ${esc(e.fournisseur||c.l)}${nq?` · <span class="qtag">❓ ${nq} question${nq>1?'s':''}</span>`:''}</div></div>
+    const head=nC&&i===0?`<div class="lhead">↪️ Oubli${nC>1?'s':''} des mois précédents (${nC})</div>`:(nC&&i===nC?`<div class="lhead">Dépenses ${deMois(ymLabel(S.month))}</div>`:'');
+    return head+`<button class="item ${nq?'doubt':''}" data-id="${e.id}"${isCatchUp(e)?' style="border-left:4px solid var(--brand)"':''}><div class="thumb" data-ref="${e.pieces&&e.pieces[0]?e.pieces[0].ref:''}">${e.pieces&&e.pieces.length?'':c.i}${e.pieces&&e.pieces.length>1?`<span class="n">${e.pieces.length}</span>`:''}</div>
+    <div class="meta"><div class="l1">${c.i} ${esc(e.cat==='invitation'&&e.client?'Invit. '+e.client:(e.libelle||c.l))}</div><div class="l2">${dFr(e.date)} · ${esc(e.fournisseur||c.l)}${isCatchUp(e)?` · <span style="color:var(--brand);font-weight:700">↪️ oubli ${deMois(moisCourt(e.date.slice(0,7)))}</span>`:''}${nq?` · <span class="qtag">❓ ${nq} question${nq>1?'s':''}</span>`:''}</div></div>
     <div class="amt">${e.ttc==null?'<span class="qtag">? €</span>':eur(lineTotal(e,veh))}<span class="j">${jNum(i)}</span></div></button>`}).join('');
   L.querySelectorAll('.thumb[data-ref]').forEach(async t=>{const r=t.dataset.ref;if(!r)return;const u=await Store.imageUrl(r).catch(()=>'');if(u)t.style.backgroundImage=`url("${u}")`});
   L.querySelectorAll('.item').forEach(b=>b.onclick=()=>openEdit(S.exps.find(x=>x.id===b.dataset.id)));
@@ -536,7 +590,7 @@ function aiPrompt(n){
 Date du jour : ${today}. Si l'année n'est pas lisible, prends l'année la plus plausible (jamais dans le futur).
 
 Réponds UNIQUEMENT avec un objet JSON de cette forme :
-{"date":"AAAA-MM-JJ ou null","fournisseur":"nom du commerce et ville si visibles","libelle":"libellé court en minuscules : diesel, essence, hotel, repas, parking, peage, train, taxi, lavage, pneus, entretien…","categorie":"carburant|entretien|peage_parking|transport|hotel|repas|invitation|autre","ttc":0.00,"tva":null,"ht":null,"nuits":null,"repas_ht":null,"repas_tva":null,"litres":null,"prix_litre":null,"confiance":"haute|moyenne|basse","remarque":"","questions":[]}
+{"date":"AAAA-MM-JJ ou null","fournisseur":"nom du commerce et ville si visibles","libelle":"libellé court en minuscules : diesel, essence, hotel, repas, parking, peage, train, taxi, lavage, pneus, entretien…","categorie":"carburant|entretien|peage_parking|transport|hotel|repas|invitation|autre","ttc":0.00,"tva":null,"ht":null,"nuits":null,"repas_ht":null,"repas_tva":null,"litres":null,"prix_litre":null,"confiance":"haute|moyenne|basse","remarque":"","questions":[],"photo_pompe":false}
 
 Catégories :
 - carburant : gazole, essence, AdBlue, recharge électrique.
@@ -553,6 +607,7 @@ Règles :
 - tva = total de la TVA indiquée (somme si plusieurs taux), hors repas de l'hôtel. null si elle n'apparaît pas : ne l'invente jamais et ne la calcule pas toi-même.
 - ht = ttc - tva quand la TVA est indiquée, sinon null.
 - Photo d'afficheur de pompe : ttc = montant « PRIX »/« À PAYER », litres = volume, prix_litre = prix au litre, tva = null, fournisseur = enseigne visible (sur le terminal de paiement par exemple), remarque = "Photo de la pompe, ticket non délivré".
+- photo_pompe = true si l'image est une photo de l'afficheur d'une pompe à carburant (pas un ticket).
 - Nombres avec un point décimal, sans symbole €.
 - confiance = basse si un montant ou la date est difficile à lire ; remarque = information utile pour la compta.
 - questions = liste de questions courtes en français, en tutoyant l'utilisateur, sur ce que tu n'as pas pu lire ou déterminer avec certitude (ex. "Le total est-il 23,50 € ou 28,50 € ?", "Combien de nuits couvre cette facture ?", "Ce repas était-il avec un client ?"). [] si tout est clair.`;
@@ -568,22 +623,37 @@ async function callClaude(content,maxTokens,key){
   if(!r.ok)throw {code:r.status===401||r.status===403?'bad_key':(r.status===429?'rate_limited':(r.status>=500?'overloaded':'api')),message:j&&j.error&&j.error.message};
   return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
 }
-async function analyse(blobs){
+function aiAvailable(){return !!((sampleFn&&sampleImgs)||(S.settings.apiKey||'').trim())}
+function aiMaxImgs(){return sampleFn&&sampleImgs?sampleImgs:5}
+async function aiJson(prompt,blobs){
   if(sampleFn&&sampleImgs){
-    const imgs=blobs.slice(0,sampleImgs);
-    return sampleFn.json(aiPrompt(imgs.length),{images:imgs,modelTier:'default'});
+    return sampleFn.json(prompt,{images:blobs.slice(0,sampleImgs),modelTier:'default'});
   }
   if(!(S.settings.apiKey||'').trim())throw {code:'no_key'};
-  const imgs=blobs.slice(0,5);const content=[];
-  for(const b of imgs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await blobToB64(b)}});
-  content.push({type:'text',text:aiPrompt(imgs.length)});
-  const txt=await callClaude(content);
-  const i=txt.indexOf('{'),k=txt.lastIndexOf('}');
+  const content=[];
+  for(const b of blobs.slice(0,5))content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await blobToB64(b)}});
+  content.push({type:'text',text:prompt});
+  const txt=await callClaude(content,2048);
+  const i=txt.search(/[\[{]/),k=Math.max(txt.lastIndexOf('}'),txt.lastIndexOf(']'));
   if(i<0||k<i)throw {code:'invalid_json'};
   try{return JSON.parse(txt.slice(i,k+1))}catch(e){throw {code:'invalid_json'}}
 }
+async function analyse(blobs){
+  // sans Claude ni clé : lecture sur le téléphone si la version la contient (version web / iPhone)
+  if(!aiAvailable()&&typeof ocrText==='function'){
+    let text='';for(const b of blobs.slice(0,4))text+=await ocrText(b)+'\n';
+    const r=ticketFields(text);
+    if(r.ttc==null&&!r.date)throw {code:'illisible'};
+    return r;
+  }
+  const n=Math.min(blobs.length,aiMaxImgs());
+  return aiJson(aiPrompt(n),blobs.slice(0,n));
+}
+function isPompe(e){return e.cat==='carburant'&&(e.pompe||(e.litres&&/pompe/i.test(e.remarque||'')))}
+function releveNote(m){return `Paiement CB${m.date?' du '+dFr(m.date):''} visible sur le relevé bancaire${m.libelle?' ('+m.libelle+')':''}.`}
 function aiMsg(code){
-  return ({no_key:'Lecture automatique non configurée : remplis les champs à la main (ou ajoute une clé API dans ⚙️ Réglages).',
+  return ({illisible:'Je n\'ai pas réussi à lire ce ticket : reprends la photo bien à plat et éclairée, ou remplis les champs.',
+    no_key:'Lecture impossible : remplis les champs à la main.',
     bad_key:'Clé API refusée : vérifie-la dans ⚙️ Réglages.',
     offline:'Pas de connexion : remplis les champs à la main.',
     network:'Connexion à Claude impossible : vérifie le réseau puis touche « Relire ».',
@@ -598,6 +668,36 @@ function aiMsg(code){
     session_expired:'Session expirée : reconnectez-vous à Claude.'})[code]||'Lecture automatique impossible. Vérifiez et saisissez les champs.';
 }
 
+/* ---------- oublis des mois précédents ---------- */
+// une dépense d'un mois déjà envoyé à la compta va dans la première note encore ouverte
+async function monthFor(ym){
+  const now=ymNow();let m=ym;
+  await loadKm(m);
+  while(m<now&&S.km[m]&&S.km[m].envoyee){m=ymShift(m,1);await loadKm(m)}
+  return m;
+}
+function isCatchUp(e){return !!(e.date&&e.mois&&e.date.slice(0,7)<e.mois)}
+const MOIS_C=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const moisCourt=ym=>MOIS_C[+ym.split('-')[1]-1]+(ym.slice(0,4)!==ymNow().slice(0,4)?' '+ym.slice(0,4):'');
+const deMois=lbl=>(/^[aeiouyéèêàâô]/i.test(lbl)?"d'":'de ')+lbl;
+async function renderCatch(){
+  if(!ED)return;const e=ED.exp;const box=$('#edCatch');
+  if(!e.date){box.classList.add('hidden');return}
+  const dm=e.date.slice(0,7);
+  if(isCatchUp(e)){
+    const sent=(S.km[dm]||{}).envoyee;
+    box.innerHTML=`↪️ <b>Oubli ${deMois(ymLabel(dm))}</b> ajouté à la note de <b>${ymLabel(e.mois)}</b>. La date réelle du ticket est conservée pour la compta.`+(sent?'':` <button class="btn" id="catchBack" style="padding:5px 10px;margin-top:6px;font-size:13px">Le remettre dans ${ymLabel(dm)}</button>`);
+    box.classList.remove('hidden');
+    const b=$('#catchBack');if(b)b.onclick=()=>{ED.moisManual=true;$('#edMois').value=dm;readForm();renderCatch();renderQuestions();autosave(0)};
+  }else if(dm<ymNow()&&e.mois===dm){
+    let target=ymShift(dm,1);while(target<ymNow()&&(S.km[target]||{}).envoyee)target=ymShift(target,1);
+    if(S.month>dm&&!(S.km[S.month]||{}).envoyee)target=S.month;
+    box.innerHTML=`Ticket ${deMois(ymLabel(dm))}${(S.km[dm]||{}).envoyee?' (note déjà envoyée)':''}. <button class="btn" id="catchGo" style="padding:5px 10px;margin-top:6px;font-size:13px">↪️ C'est un oubli : l'ajouter à la note de ${ymLabel(target)}</button>`;
+    box.classList.remove('hidden');
+    $('#catchGo').onclick=()=>{ED.moisManual=true;$('#edMois').value=target;readForm();renderCatch();renderQuestions();autosave(0);toast('Ajoutée à la note de '+ymLabel(target))};
+  }else box.classList.add('hidden');
+}
+
 /* ---------- doutes : ce que je n'ai pas réussi à déterminer ---------- */
 function doubts(e,veh=S.settings.veh){
   const hard=[],soft=[];
@@ -610,14 +710,55 @@ function doubts(e,veh=S.settings.veh){
     if(e.confiance==='basse'&&!(e.questions||[]).length)soft.push('La lecture a été difficile : vérifie la date et le montant sur la photo.');
     if(!e.pieces||!e.pieces.length)soft.push('Il manque le justificatif : ajoute une photo ou un scan (ou confirme qu\'il n\'y en a pas).');
     const needTva=['peage_parking','repas','invitation','autre'].includes(e.cat)||(veh==='utilitaire'&&['carburant','entretien'].includes(e.cat));
-    if(needTva&&e.tva==null&&e.ttc!=null)soft.push('La TVA n\'est pas renseignée : figure-t-elle sur le ticket ? Sinon, confirme.');
-    if(e.cat==='invitation'&&!e.remarque)soft.push('Qui as-tu invité (client et société) ? Note-le dans la remarque.');
-    if(e.date&&e.mois&&e.date.slice(0,7)!==e.mois)soft.push(`Le ticket est daté de ${ymLabel(e.date.slice(0,7))} mais rangé dans la note de ${ymLabel(e.mois)} : c'est voulu ?`);
+    if(needTva&&e.tva==null&&e.ttc!=null)soft.push('La TVA n\'est pas renseignée : saisis-la si elle figure sur le ticket, sinon touche « 🧮 Calculer la TVA » ou confirme.');
+    if(hasRawStatement(e))soft.push('Le relevé joint n\'est pas flouté : touche « 🔒 Flouter le relevé déjà joint » pour griser les autres opérations.');
+    else if(isPompe(e)&&!e.releve)soft.push('Photo de pompe sans ticket : associe le relevé bancaire qui montre ce paiement (bouton 🏦 Associer le relevé bancaire ci-dessous).');
+        if(e.cat==='invitation'&&!e.client)soft.push('Invitation client : quel client as-tu invité ? Renseigne le nom de la société.');
+    if(e.date&&e.mois&&e.date.slice(0,7)>e.mois)soft.push(`Le ticket est daté de ${ymLabel(e.date.slice(0,7))} mais rangé dans la note de ${ymLabel(e.mois)} : c'est voulu ?`);
     if(e.ttc!=null&&e.date&&S.exps.some(x=>x.id!==e.id&&x.date===e.date&&r2(x.ttc)===r2(e.ttc)))soft.push('Une autre dépense a la même date et le même montant : est-ce un doublon ?');
   }
   const u=[...new Set(soft)];
   return {hard,soft:u,all:[...hard,...u]};
 }
+
+/* libellé pour la compta : invitation = nom du client */
+function exportLabel(e){
+  let l=e.libelle||catOf(e.cat).l;
+  if(e.cat==='invitation'&&e.client)l='Invit. client '+e.client+(e.invites?' ('+e.invites+')':'');
+  return l+(isCatchUp(e)?' (oubli '+moisCourt(e.date.slice(0,7))+')':'');
+}
+document.querySelectorAll('#edRepasSeg button').forEach(b=>b.onclick=()=>{
+  if(!ED)return;readForm();const e=ED.exp;const v=b.dataset.v;
+  e.cat=v;
+  if(v==='invitation'&&(!e.libelle||e.libelle==='repas'))e.libelle='invit client';
+  if(v==='repas'&&(!e.libelle||e.libelle==='invit client'))e.libelle='repas';
+  renderCats();syncForm();autosave(0);
+  if(v==='invitation')setTimeout(()=>{if(!$('#edClient').value)$('#edClient').focus()},50);
+});
+
+/* TVA calculée quand le ticket ne l'indique pas : taux habituel selon la catégorie */
+const TVA_DEF={carburant:20,entretien:20,peage_parking:20,transport:10,hotel:10,repas:10,invitation:10,autre:20};
+const TVA_WHY={carburant:'carburant',entretien:'entretien / pièces',peage_parking:'péage / parking',transport:'train / taxi',hotel:'hébergement',repas:'restauration sur place',invitation:'restauration sur place',autre:'taux normal'};
+function renderTvaCalc(){
+  if(!ED)return;const e=ED.exp;const box=$('#edTvaCalc');
+  // seulement là où la TVA compte dans le fichier compta (HT + TVA séparés)
+  const needTva=['peage_parking','repas','invitation','autre'].includes(e.cat)||(S.settings.veh==='utilitaire'&&['carburant','entretien'].includes(e.cat));
+  const show=needTva&&e.ttc!=null&&e.ttc>0&&e.tva==null;
+  box.classList.toggle('hidden',!show);if(!show)return;
+  const def=TVA_DEF[e.cat]||20;
+  if(!box.dataset.touched)$('#edTvaRate').value=String(def);
+  $('#edTvaHint').textContent=`Taux proposé : ${String(def).replace('.',',')} % (${TVA_WHY[e.cat]||'taux normal'}). Un ticket avec alcool est à 20 %, une vente à emporter à 5,5 %. La remarque indiquera à la compta que la TVA a été calculée.`;
+}
+$('#edTvaRate').addEventListener('change',()=>{$('#edTvaCalc').dataset.touched='1'});
+$('#edTvaGo').onclick=()=>{
+  if(!ED)return;readForm();const e=ED.exp;if(e.ttc==null)return;
+  const rate=parseFloat($('#edTvaRate').value);
+  e.tva=r2(e.ttc-e.ttc/(1+rate/100));e.ht=r2(e.ttc-e.tva);e.tvaCalculee=rate;
+  const note=`TVA calculée à ${String(rate).replace('.',',')} % (non indiquée sur le ticket).`;
+  e.remarque=(e.remarque||'').replace(/\s*TVA calculée à [^)]*\)\.?/,'').trim();
+  e.remarque=((e.remarque?e.remarque.replace(/\.?$/,'. '):'')+note).trim();
+  syncForm();autosave(0);toast('TVA calculée : '+eur(e.tva)+' (HT '+eur(e.ht)+')');
+};
 
 /* ---------- edit sheet (sauvegarde automatique) ---------- */
 let ED=null; // {exp, aiBlobs:[], moisManual, touched}
@@ -709,8 +850,12 @@ function syncForm(){
   $('#edRem').value=e.remarque||'';
   $('#edHotel').classList.toggle('hidden',e.cat!=='hotel');
   $('#edFuel').classList.toggle('hidden',e.cat!=='carburant');
+  const meal=e.cat==='repas'||e.cat==='invitation';
+  $('#edRepas').classList.toggle('hidden',!meal);$('#edClientBox').classList.toggle('hidden',e.cat!=='invitation');
+  document.querySelectorAll('#edRepasSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===e.cat));
+  $('#edClient').value=e.client||'';$('#edInvites').value=e.invites||'';
   $('#lblTtc').textContent=e.cat==='hotel'?'Hébergement TTC €':'Montant TTC €';
-  showCol();renderQuestions();
+  renderReleveCard();renderCatch();renderTvaCalc();showCol();renderQuestions();
 }
 function readForm(){
   const e=ED.exp;
@@ -719,6 +864,7 @@ function readForm(){
   e.ttc=num($('#edTtc').value);e.tva=num($('#edTva').value);e.ht=num($('#edHt').value);
   e.nuits=num($('#edNuits').value);e.repasHt=num($('#edRHt').value);e.repasTva=num($('#edRTva').value);
   e.litres=num($('#edLitres').value);e.prixLitre=num($('#edPl').value);e.remarque=$('#edRem').value.trim();
+  e.client=$('#edClient').value.trim();e.invites=$('#edInvites').value.trim();
 }
 function showCol(){
   const e={...ED.exp};
@@ -729,11 +875,12 @@ function showCol(){
 ['#edTtc','#edTva'].forEach(s=>$(s).addEventListener('input',()=>{const t=num($('#edTtc').value),v=num($('#edTva').value);if(t!=null&&v!=null)$('#edHt').value=fmtIn(t-v);else if(v==null)$('#edHt').value=''}));
 ['#edLitres','#edPl'].forEach(s=>$(s).addEventListener('input',()=>{const l=num($('#edLitres').value),p=num($('#edPl').value);if(l&&p&&!num($('#edTtc').value))$('#edTtc').value=fmtIn(l*p)}));
 $('#edMois').addEventListener('input',()=>{if(ED)ED.moisManual=true});
-$('#edDate').addEventListener('change',()=>{const d=$('#edDate').value;if(d&&ED&&!ED.moisManual)$('#edMois').value=d.slice(0,7)});
+$('#edDate').addEventListener('change',async()=>{const d=$('#edDate').value;if(d&&ED&&!ED.moisManual){$('#edMois').value=await monthFor(d.slice(0,7));readForm();renderCatch();autosave(0)}});
 // toute saisie dans la fiche = sauvegarde automatique
 ['input','change'].forEach(t=>$('#ovEdit').addEventListener(t,ev=>{
   if(!ED||!ev.target.matches('.in'))return;
-  readForm();showCol();renderQuestions();autosave(t==='change'?0:700);
+  if(ev.target.id==='edTva'&&ED)delete ED.exp.tvaCalculee;
+  readForm();showCol();renderQuestions();renderReleveCard();renderTvaCalc();if(ev.target.id==='edMois')renderCatch();autosave(t==='change'?0:700);
 }));
 
 function openEdit(exp,isNew=false){
@@ -775,6 +922,7 @@ function applyAi(r){
   e.litres=num(r.litres);e.prixLitre=num(r.prix_litre);
   e.confiance=r.confiance||'moyenne';e.remarque=r.remarque||e.remarque||'';
   e.questions=Array.isArray(r.questions)?r.questions.filter(q=>typeof q==='string'&&q.trim()).slice(0,5):[];
+  e.pompe=!!r.photo_pompe||(e.cat==='carburant'&&!!e.litres&&/pompe/i.test(e.remarque||''));
   e.valide=false;
 }
 async function runAi(blobs){
@@ -784,7 +932,9 @@ async function runAi(blobs){
   try{
     const r=await analyse(blobs);
     if(ED!==token)return;
-    readForm();applyAi(r||{});renderCats();syncForm();autosave(0);
+    readForm();applyAi(r||{});
+    if(!ED.moisManual&&ED.exp.date)ED.exp.mois=await monthFor(ED.exp.date.slice(0,7));
+    renderCats();syncForm();autosave(0);
     const n=doubts(ED.exp).all.length;
     setAi(n?'warn':'ok',n?'⚠️ Ticket lu, mais j\'ai '+n+' question'+(n>1?'s':'')+' (en jaune ci-dessous).':'✅ Ticket lu et enregistré. Vérifie d\'un coup d\'œil, puis touche « Terminé ».');
   }catch(err){
@@ -808,12 +958,19 @@ async function onNewFiles(ev){
 $('#fileNew').addEventListener('change',onNewFiles);$('#fileCam').addEventListener('change',onNewFiles);
 async function onAddFiles(ev){
   const files=[...ev.target.files];ev.target.value='';if(!files.length||!ED)return;
+  readForm();
+  if(isPompe(ED.exp)&&(ED.exp.pieces||[]).length>=1){
+    // sur une photo de pompe, la pièce ajoutée est le relevé : on le floute
+    let pages;try{pages=await loadStatement(files)}catch(err){toast('Fichier illisible');return}
+    return statementFlow(pages,null);
+  }
   try{const b=await filesToBlobs(files);attachBlobs(b)}catch(e){toast(e.message||'Fichier illisible')}
 }
 $('#fileAdd').addEventListener('change',onAddFiles);$('#fileAddCam').addEventListener('change',onAddFiles);
 $('#btnManual').onclick=()=>{
   const d=S.month===ymNow()?new Date().toISOString().slice(0,10):S.month+'-01';
   openEdit({id:uid(),cat:'repas',date:d,mois:S.month,libelle:'',fournisseur:'',ttc:null,tva:null,ht:null,pieces:[],createdAt:Date.now()},true);
+  monthFor(S.month).then(m=>{if(ED&&ED.isNew&&m!==ED.exp.mois){$('#edMois').value=m;readForm();renderCatch()}});
 };
 $('#edDel').onclick=async()=>{
   const b=$('#edDel');
@@ -824,6 +981,421 @@ $('#edDel').onclick=async()=>{
   try{await Store.delExp(e);S.exps=S.exps.filter(x=>x.id!==e.id);toast('Dépense supprimée')}catch(err){toast('Suppression impossible')}
   ED=null;close('ovEdit');render();
 };
+
+/* ---------- relevé bancaire : en-tête + ligne du paiement lisibles, le reste flouté ---------- */
+function hasRawStatement(e){return e.cat==='carburant'&&(e.pieces||[]).length>1&&!(e.releve&&e.releve.flou)}
+function renderReleveCard(){
+  if(!ED)return;const e=ED.exp;const c=$('#edReleve');
+  const show=e.cat==='carburant';
+  c.classList.toggle('hidden',!show);if(!show)return;
+  const t=$('#edReleveTxt');
+  if(e.releve&&e.releve.trouve&&e.releve.flou)t.innerHTML='✅ Relevé associé'+(e.releve.date?' : paiement du <b>'+dFr(e.releve.date)+'</b>':'')+(e.releve.montant!=null?' de <b>'+eur(e.releve.montant)+'</b>':'')+'. Dans la liste des opérations, seule la ligne du paiement est lisible ; les autres sont grisées.';
+  else if(!isPompe(e))t.textContent='Pas de ticket ? Associe ton relevé bancaire (PDF, capture ou photo) : je retrouve la ligne avec la même date et le même montant, et je floute toutes les autres lignes.';
+  else t.textContent='Photo de pompe : associe ton relevé bancaire (PDF, capture ou photo). Je retrouve la ligne avec la même date et le même montant, et je floute toutes les autres lignes.';
+  $('#edReblur').classList.toggle('hidden',!hasRawStatement(e));
+}
+
+/* lecture du relevé : pages PDF (avec texte) ou images */
+async function loadStatement(files){
+  const pages=[];
+  for(const f of files){
+    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+      await loadScript('pdf.worker.min.js');await loadScript('pdf.min.js');
+      const doc=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(let p=1;p<=Math.min(doc.numPages,15);p++)pages.push({kind:'pdf',doc,num:p});
+    }else{
+      for(const b of await filesToBlobs([f]))pages.push({kind:'img',blob:b});
+    }
+  }
+  return pages;
+}
+async function pageCanvas(pg){
+  if(pg.canvas)return pg.canvas;
+  const cv=document.createElement('canvas');const ctx=cv.getContext('2d');
+  if(pg.kind==='pdf'){
+    const page=await pg.doc.getPage(pg.num);const v1=page.getViewport({scale:1});
+    const scale=Math.min(2.4,1400/v1.width);const vp=page.getViewport({scale});pg.vp=vp;
+    cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+  }else{
+    let bmp;try{bmp=await createImageBitmap(pg.blob)}catch(e){bmp=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(pg.blob)})}
+    cv.width=bmp.width;cv.height=bmp.height;ctx.drawImage(bmp,0,0);
+  }
+  pg.canvas=cv;return cv;
+}
+function daysBetween(a,b){return Math.round((new Date(a+'T12:00:00Z')-new Date(b+'T12:00:00Z'))/864e5)}
+function amountRegex(v){
+  const n=Math.abs(v);const int=String(Math.trunc(n));const cents=n.toFixed(2).slice(-2);
+  const intPat=int.replace(/\B(?=(\d{3})+(?!\d))/g,'[ .\']?');
+  return new RegExp('(^|[^\\d,.])[-−]?\\s?'+intPat+'\\s?[,.]\\s?'+cents+'(?!\\d)');
+}
+function datesInLine(txt,refIso){
+  const out=[];const y0=+refIso.slice(0,4);
+  const re=/(^|\D)(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?(?!\d)/g;let m;
+  while((m=re.exec(txt))){
+    const d=+m[2],mo=+m[3];if(d<1||d>31||mo<1||mo>12)continue;
+    let y=m[4]?+m[4]:y0;if(y<100)y+=2000;
+    const iso=y+'-'+pad(mo)+'-'+pad(d);
+    let best=iso;if(!m[4]){for(const yy of [y0-1,y0+1]){const alt=yy+'-'+pad(mo)+'-'+pad(d);if(Math.abs(daysBetween(alt,refIso))<Math.abs(daysBetween(best,refIso)))best=alt}}
+    out.push(best);
+  }
+  return out;
+}
+/* lignes de texte d'une page PDF (coordonnées PDF) */
+async function pdfLines(pg){
+  if(pg.lines)return pg.lines;
+  const page=await pg.doc.getPage(pg.num);const tc=await page.getTextContent();
+  const items=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0,h:Math.abs(it.height||it.transform[3])||8}));
+  items.sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];
+  for(const it of items){
+    const L=lines.find(l=>Math.abs(l.y-it.y)<Math.max(2.5,it.h*0.45));
+    if(L){L.items.push(it);L.h=Math.max(L.h,it.h)}else lines.push({y:it.y,h:it.h,items:[it]});
+  }
+  for(const L of lines){L.items.sort((a,b)=>a.x-b.x);L.txt=L.items.map(t=>t.s).join(' ').replace(/[  ]/g,' ')}
+  pg.lines=lines;return lines;
+}
+/* recherche exacte dans le texte d'un PDF : même montant + date proche */
+async function pdfFindLine(pages,exp){
+  const re=amountRegex(exp.ttc);let best=null;const all=[];
+  for(let i=0;i<pages.length;i++){
+    const pg=pages[i];if(pg.kind!=='pdf')continue;
+    for(const L of await pdfLines(pg)){
+      all.push({i,y:L.y,h:L.h,txt:L.txt});
+      if(!re.test(L.txt))continue;
+      const ds=datesInLine(L.txt,exp.date||S.month+'-15');
+      const diff=ds.length&&exp.date?Math.min(...ds.map(d=>Math.abs(daysBetween(d,exp.date)))):99;
+      const dOk=ds.find(d=>exp.date&&Math.abs(daysBetween(d,exp.date))===diff)||null;
+      let cand={index:i,yPdf:L.y,hPdf:L.h,texte:L.txt.trim().slice(0,120),date:dOk,diff};
+      if(diff>4&&exp.date){
+        // la date (ou le libellé daté) est sur une ligne voisine : on prend toute l'opération
+        const near=pg.lines.filter(N=>N!==L&&Math.abs(N.y-L.y)<L.h*2.6).map(N=>{const d=datesInLine(N.txt,exp.date);const df=d.length?Math.min(...d.map(x=>Math.abs(daysBetween(x,exp.date)))):99;return {N,df,d}}).filter(o=>o.df<=4).sort((a,b)=>a.df-b.df||Math.abs(a.N.y-L.y)-Math.abs(b.N.y-L.y))[0];
+        if(near){const top=Math.max(L.y+L.h,near.N.y+near.N.h),bot=Math.min(L.y,near.N.y);
+          cand={index:i,yPdf:L.y,hPdf:L.h,yTop:top,yBot:bot,texte:(near.N.y>L.y?near.N.txt+' / '+L.txt:L.txt+' / '+near.N.txt).trim().slice(0,120),date:near.d.find(x=>Math.abs(daysBetween(x,exp.date))===near.df),diff:near.df}}
+      }
+      if(!best||cand.diff<best.diff)best=cand;
+    }
+    if(best&&best.diff<=4)break;
+  }
+  if(best&&best.diff<=4)return best;
+  // relevé imprimé en plusieurs morceaux : date + libellé sur une page, montant sur une autre, à la même hauteur
+  const ref=exp.date||S.month+'-15';
+  for(const A of all.filter(l=>re.test(l.txt))){
+    for(const D of all.filter(l=>l.i!==A.i&&Math.abs(l.y-A.y)<Math.max(2,A.h*0.4))){
+      const ds=datesInLine(D.txt,ref);if(!ds.length||!exp.date)continue;
+      const diff=Math.min(...ds.map(d=>Math.abs(daysBetween(d,exp.date))));
+      if(diff<=4&&(!best||diff<best.diff)){
+        const L=D.i<A.i?D:A,Rr=D.i<A.i?A:D;
+        best={index:L.i,index2:Rr.i,yPdf:A.y,hPdf:Math.max(A.h,D.h),texte:(L.txt+' … '+Rr.txt).trim().slice(0,120),date:ds.find(d=>Math.abs(daysBetween(d,exp.date))===diff),diff};
+      }
+    }
+  }
+  return best;
+}
+function bandFromPdf(pg,f){
+  const [,yTop]=pg.vp.convertToViewportPoint(0,f.yTop!=null?f.yTop+f.hPdf*0.1:f.yPdf+f.hPdf*1.05);
+  const [,yBot]=pg.vp.convertToViewportPoint(0,f.yBot!=null?f.yBot-f.hPdf*0.45:f.yPdf-f.hPdf*0.45);
+  const pad=(yBot-yTop)*0.35;return {top:Math.max(0,yTop-pad),bottom:Math.min(pg.canvas.height,yBot+pad)};
+}
+/* photo ou capture : Claude situe la ligne, l'en-tête et ce qu'il faut flouter dedans */
+async function aiFindLine(pages,exp,progress){
+  const per=aiMaxImgs();
+  for(let i=0;i<pages.length;i+=per){
+    const batch=pages.slice(i,i+per);progress&&progress(i+1,i+batch.length,pages.length);
+    const blobs=[];for(const pg of batch){const cv=await pageCanvas(pg);blobs.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85)))}
+    const prompt=`Ces ${batch.length} image(s) sont des pages, captures ou photos d'un relevé bancaire (page 1 = première image).
+Trouve la ligne du paiement par carte d'un plein de carburant de ${String(exp.ttc.toFixed(2)).replace('.',',')} € effectué le ${dFr(exp.date)}${exp.fournisseur?' chez '+exp.fournisseur:''}. Le montant doit être identique au centime ; la date de la ligne peut avoir jusqu'à 4 jours d'écart.
+Réponds UNIQUEMENT avec un objet JSON :
+{"page":1,"haut":0.0,"bas":0.0,"montant_haut":0.0,"montant_bas":0.0,"montant_gauche":0.0,"montant_droite":0.0,"date_operation":"AAAA-MM-JJ","libelle":"texte de la ligne","montant":0.00,
+ "liste_haut":0.0,"liste_bas":0.0,
+ "carte":{"haut":0.0,"bas":0.0,"montant_gauche":0.0}}
+Toutes les positions sont en pourcentage de la hauteur (ou de la largeur pour montant_gauche) de l'image de CETTE page : 0 = haut/gauche, 100 = bas/droite.
+- haut, bas : haut et bas de TOUTE l'opération du paiement : la ligne du libellé ET le montant (si le montant, la date ou le détail de la carte sont sur une ligne juste au-dessus ou au-dessous, englobe-les aussi).
+- montant_haut, montant_bas, montant_gauche, montant_droite : cadre du montant de cette opération (ex. « -120,38 »).
+- liste_haut, liste_bas : haut et bas de la LISTE DES OPÉRATIONS visible sur l'image (de la première à la dernière opération listée), sans le logo, les menus, l'en-tête de la banque ni les pieds de page.
+- carte : la ligne qui identifie la carte bancaire et son titulaire (ex. « CB MASTERCARD … XXXX1234 … NOM PRÉNOM »), au-dessus des opérations, si elle existe ; montant_gauche = position horizontale où commence le montant affiché sur cette ligne (100 s'il n'y en a pas). null si absente.
+Si tu ne trouves pas la ligne du paiement avec certitude : {"page":null}.`;
+    const r=await aiJson(prompt,blobs);
+    const p=parseInt(r&&r.page,10);
+    if(p>=1&&p<=batch.length&&num(r.haut)!=null&&num(r.bas)!=null&&(num(r.montant)==null||Math.abs(num(r.montant)-exp.ttc)<0.011)){
+      const pg=batch[p-1];const cv=await pageCanvas(pg);const H=cv.height,W=cv.width;
+      const Y=v=>Math.max(0,Math.min(H,num(v)/100*H));
+      let t=Math.min(Y(r.haut),Y(r.bas)),b=Math.max(Y(r.haut),Y(r.bas));
+      // le montant doit être dans le cadre : on l'y ajoute s'il en dépasse
+      if(num(r.montant_haut)!=null&&num(r.montant_bas)!=null){t=Math.min(t,Y(r.montant_haut));b=Math.max(b,Y(r.montant_bas))}
+      const h=Math.max(b-t,H*0.012);const pad=Math.max(h*0.15,H*0.004);
+      // liste des opérations vue par Claude : seule cette zone est grisée
+      const lh=num(r.liste_haut),lb=num(r.liste_bas);
+      if(lh!=null&&lb!=null&&lb>lh)pg.aiZone={left:0,right:W,top:Math.max(0,Y(lh)-H*0.01),bottom:Math.min(H,Y(lb)+H*0.01)};
+      if(r.carte&&num(r.carte.haut)!=null&&num(r.carte.bas)!=null){
+        const a=Y(r.carte.haut),c=Y(r.carte.bas),hh=Math.max(c-a,H*0.012);const mg=num(r.carte.montant_gauche);
+        if(mg!=null&&mg>5&&mg<99)pg.aiCardBlur=[{left:mg/100*W-W*0.01,right:W,top:a-hh*0.1,bottom:c+hh*0.1}];
+      }
+      const date=r.date_operation&&/^\d{4}-\d{2}-\d{2}$/.test(r.date_operation)?r.date_operation:null;
+      return {index:i+p-1,band:{top:Math.max(0,t-pad),bottom:Math.min(H,b+pad)},texte:String(r.libelle||'').slice(0,120),date,diff:date&&exp.date?Math.abs(daysBetween(date,exp.date)):99};
+    }
+  }
+  return null;
+}
+
+/* ligne d'identification de la carte (ex. « CB Mastercard Certizen XXXX756X … NICOLAS LOMPREZ ») : lisible, montant flouté */
+const CARD_RE=/(carte|master\s?card|mastercard|visa|certi[sz]|\bmcd\b|X{4,}\d)/i;
+const SENSITIVE_RE=/(IBAN|\bRIB\b|R\.I\.B|\bBIC\b|solde|encours|n[°o]\s*(de\s*)?compte|compte\s*n|d[ée]couvert)/i;
+function findCardLine(pages,payIdx,payY){
+  const ok=L=>CARD_RE.test(L.txt)&&!datesInLine(L.txt,'2000-01-01').length;
+  const pg=pages[payIdx];
+  const same=(pg.lines||[]).filter(L=>ok(L)&&L.y>payY).sort((a,b)=>a.y-b.y)[0];
+  if(same)return {pg,line:same};
+  for(let k=payIdx-1;k>=0;k--){
+    const c=(pages[k].lines||[]).filter(ok).sort((a,b)=>a.y-b.y)[0];
+    if(c)return {pg:pages[k],line:c};
+  }
+  return null;
+}
+function amountMask(items){
+  const amt=items.map(t=>/,\d{2}\s*(EUR|€)?$/i.test(t.s.trim())||/^[-+−]$/.test(t.s.trim()));
+  for(let i=0;i<items.length;i++)if(amt[i]&&/,\d{2}/.test(items[i].s)){
+    if(i>0&&/^\d{1,3}$/.test(items[i-1].s.trim()))amt[i-1]=true;
+    if(i+1<items.length&&/^(EUR|€)$/i.test(items[i+1].s.trim()))amt[i+1]=true;
+  }
+  return amt;
+}
+const itemW=t=>t.w||t.s.length*t.h*0.5;
+function pdfRect(pg,x0,x1,L,padX=2){
+  const vp=pg.vp;const [a,b]=vp.convertToViewportPoint(x0-padX,L.y+L.h*1.05),[c,d]=vp.convertToViewportPoint(x1+padX,L.y-L.h*0.4);
+  return {left:Math.min(a,c),right:Math.max(a,c),top:Math.min(b,d),bottom:Math.max(b,d)};
+}
+function cardSegments(card){
+  const L=card.line;const it=L.items;const amt=amountMask(it);
+  const segs=[];let cur=null;
+  it.forEach((t,i)=>{if(amt[i]){cur=null;return}if(!cur){cur={x0:t.x,x1:t.x+itemW(t)};segs.push(cur)}else cur.x1=Math.max(cur.x1,t.x+itemW(t))});
+  return segs.filter(sg=>sg.x0>=0).map(sg=>pdfRect(card.pg,sg.x0,sg.x1,L));
+}
+/* zone floutée = la liste des opérations ; tout le reste de la page (logo, banque, titulaire, menus) reste visible */
+function zoneInfo(pg){
+  const W=pg.canvas.width,H=pg.canvas.height;
+  if(pg.kind==='pdf'&&pg.lines&&pg.lines.length){
+    const isCard=L=>CARD_RE.test(L.txt)&&!datesInLine(L.txt,'2000-01-01').length;
+    const FR_DAY=/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i;
+    const isOp=L=>!SENSITIVE_RE.test(L.txt)&&!isCard(L)&&(/\d,\d{2}/.test(L.txt)||datesInLine(L.txt,'2026-01-15').length>0||FR_DAY.test(L.txt));
+    const ops=pg.lines.filter(isOp);
+    if(!ops.length)return {zone:null,blurs:[]};
+    const rs=ops.map(L=>pdfRect(pg,0,0,L));
+    const top=Math.min(...rs.map(r=>r.top)),bottom=Math.max(...rs.map(r=>r.bottom));
+    const pad=(rs[0].bottom-rs[0].top)*0.6;
+    return {zone:{left:0,right:W,top:Math.max(0,top-pad),bottom:Math.min(H,bottom+pad)},blurs:[]};
+  }
+  if(pg.aiZone)return {zone:pg.aiZone,blurs:[]};
+  return {zone:{left:0,right:W,top:H*0.22,bottom:H},blurs:[]};
+}
+/* montant de la ligne de la carte : flouté */
+function cardAmountBlurs(card){
+  const L=card.line;const m=amountMask(L.items);const out=[];
+  L.items.forEach((t,i)=>{if(m[i]&&t.x>=0)out.push(pdfRect(card.pg,t.x,t.x+itemW(t),L,4))});
+  return out;
+}
+/* rendu : flou (et grisé) seulement dans les zones ; la ligne du paiement reste nette */
+function redact(src,zones,keeps,blurs=[]){
+  const W=src.width,H=src.height;
+  const k=Math.max(18,Math.round(W/60));
+  const small=document.createElement('canvas');small.width=Math.max(4,Math.round(W/k));small.height=Math.max(4,Math.round(H/k));
+  const sx=small.getContext('2d');sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';sx.drawImage(src,0,0,small.width,small.height);
+  const tiny=document.createElement('canvas');tiny.width=Math.max(2,Math.round(small.width/3));tiny.height=Math.max(2,Math.round(small.height/3));
+  tiny.getContext('2d').drawImage(small,0,0,tiny.width,tiny.height);
+  const blurred=document.createElement('canvas');blurred.width=W;blurred.height=H;const bctx=blurred.getContext('2d');
+  bctx.imageSmoothingEnabled=true;bctx.imageSmoothingQuality='high';bctx.drawImage(tiny,0,0,W,H);
+  bctx.fillStyle='rgba(150,156,170,0.45)';bctx.fillRect(0,0,W,H);
+  const out=document.createElement('canvas');out.width=W;out.height=H;const o=out.getContext('2d');
+  o.drawImage(src,0,0);
+  const box=r=>{const l=Math.max(0,Math.round(r.left)),t=Math.max(0,Math.round(r.top));return {l,t,w:Math.max(2,Math.min(W,Math.round(r.right))-l),h:Math.max(2,Math.min(H,Math.round(r.bottom))-t)}};
+  for(const z of zones){const b=box(z);o.drawImage(blurred,b.l,b.t,b.w,b.h,b.l,b.t,b.w,b.h)}
+  for(const kp of keeps){const b=box(kp);o.drawImage(src,b.l,b.t,b.w,b.h,b.l,b.t,b.w,b.h)}
+  for(const z of blurs){const b=box(z);o.drawImage(blurred,b.l,b.t,b.w,b.h,b.l,b.t,b.w,b.h)}
+  const lw=Math.max(3,Math.round(W/400));
+  for(const kp of keeps){if(!kp.pay)continue;const b=box(kp);o.lineWidth=lw;o.strokeStyle='#1d4ed8';o.strokeRect(b.l+lw/2,b.t,b.w-lw,b.h)}
+  return out;
+}
+async function renderLayout(L,band){
+  const rows=[];
+  for(const r of L.rows){const cs=[];for(const c of r.cells)cs.push({...c,cv:await pageCanvas(c.pg)});rows.push({...r,cs})}
+  const gap=16;
+  const W=Math.max(...rows.map(r=>r.cs.reduce((a,c)=>a+c.cv.width,0)));
+  const H=rows.reduce((a,r)=>a+Math.max(...r.cs.map(c=>c.cv.height)),0)+gap*(rows.length-1);
+  const raw=document.createElement('canvas');raw.width=W;raw.height=H;const ctx=raw.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const zones=[],keeps=[],blurs=[];let y=0,payTop=0,payH=0;
+  for(const r of rows){
+    let x=0;const rh=Math.max(...r.cs.map(c=>c.cv.height));
+    if(r.pay){payTop=y;payH=rh}
+    for(const c of r.cs){
+      ctx.drawImage(c.cv,x,y);
+      const mv=k=>({...k,left:x+k.left,right:x+k.right,top:y+k.top,bottom:y+k.bottom});
+      if(c.zone){const z={...c.zone,top:Math.max(0,Math.min(c.cv.height-4,c.zone.top+(RV.zoneDelta||0)))};zones.push(mv(z))}
+      if(r.pay)keeps.push({left:x,right:x+c.cv.width,top:y+band.top,bottom:y+band.bottom,pay:true});
+      (c.blurs||[]).forEach(b=>blurs.push(mv(b)));
+      x+=c.cv.width;
+    }
+    y+=rh+gap;
+  }
+  return {canvas:redact(raw,zones,keeps,blurs),payTop,payH,W,H};
+}
+async function buildLayout(pages,found){
+  const payIdx=found.index2!=null?[found.index,found.index2]:[found.index];
+  for(const i of payIdx)if(pages[i].kind==='pdf')await pdfLines(pages[i]);
+  const cells=new Map();
+  const cell=pg=>{if(!cells.has(pg))cells.set(pg,{pg,zone:null,blurs:[]});return cells.get(pg)};
+  const payCells=payIdx.map(i=>cell(pages[i]));
+  // relevé imprimé en morceaux : les morceaux du haut (ligne de la carte) au-dessus de ceux du paiement
+  const cards=payIdx.map(i=>pages[i].lines?findCardLine(pages,i,found.yPdf):null);
+  const topCells=[];
+  for(const cd of cards){
+    if(!cd)continue;await pageCanvas(cd.pg);
+    const c=cell(cd.pg);c.blurs.push(...cardAmountBlurs(cd));
+    if(!payCells.includes(c)&&!topCells.includes(c))topCells.push(c);
+  }
+  for(const c of [...topCells,...payCells]){
+    await pageCanvas(c.pg);if(c.pg.kind==='pdf')await pdfLines(c.pg);
+    const z=zoneInfo(c.pg);c.zone=z.zone;
+    if(c.pg.aiCardBlur)c.blurs.push(...c.pg.aiCardBlur);
+  }
+  return topCells.length?{rows:[{cells:topCells,pay:false},{cells:payCells,pay:true}]}:{rows:[{cells:payCells,pay:true}]};
+}
+/* aperçu à valider : ajuster la bande, l'en-tête, changer de page */
+const RV={};
+async function rvRender(){
+  const r=await renderLayout(RV.layout,RV.band);RV.geo=r;
+  $('#rlvImg').src=r.canvas.toDataURL('image/jpeg',0.8);
+  $('#rlvPage').textContent=RV.auto?'Extrait reconstitué':'Page '+(RV.i+1)+'/'+RV.pages.length;
+  $('#rlvPrev').disabled=!RV.auto&&RV.i===0;$('#rlvNext').disabled=!RV.auto&&RV.i===RV.pages.length-1;
+  requestAnimationFrame(()=>{const box=$('#rlvBox');const img=$('#rlvImg');const sc=img.clientHeight/r.H;box.scrollTop=Math.max(0,(r.payTop+RV.band.top)*sc-box.clientHeight*0.45)});
+}
+function payHeight(){return RV.geo?RV.geo.payH:RV.layout.rows.find(r=>r.pay).cells[0].pg.canvas.height}
+async function rvGo(i){
+  RV.auto=false;RV.i=i;const pg=RV.pages[i];const cv=await pageCanvas(pg);
+  if(pg.kind==='pdf')await pdfLines(pg);
+  const z=zoneInfo(pg);
+  RV.layout={rows:[{cells:[{pg,zone:z.zone,blurs:[]}],pay:true}]};
+  const bh=cv.height*0.03;RV.band={top:cv.height/2-bh/2,bottom:cv.height/2+bh/2};RV.manual=true;RV.zoneDelta=0;
+  await rvRender();
+}
+function previewStatement(pages,found,exp){
+  return new Promise(async res=>{
+    RV.pages=pages;RV.res=res;RV.exp=exp;RV.found=found;RV.manual=false;RV.zoneDelta=0;
+    const info=$('#rlvInfo');const am=eur(exp.ttc);
+    if(found){
+      const dOk=found.diff<=4;
+      info.className='ai '+(dOk?'ok':'warn');
+      info.innerHTML=(dOk?'✅ Ligne trouvée':'⚠️ Montant trouvé, mais la date ne correspond pas')+(found.index2!=null?` (pages ${found.index+1} et ${found.index2+1} réunies)`:` page ${found.index+1}`)+`<br><small>${esc(found.texte||'')}</small><br>Montant ${am} ✓ · Date ${found.date?dFr(found.date):'?'} ${dOk?'✓':'(plein du '+dFr(exp.date)+')'}`;
+      await pageCanvas(pages[found.index]);if(found.index2!=null)await pageCanvas(pages[found.index2]);
+      RV.layout=await buildLayout(pages,found);RV.auto=true;RV.i=found.index;
+      info.innerHTML+='<br><small>Dans la liste des opérations, seule la ligne du paiement reste lisible : les autres sont grisées. Le reste de la page (banque, titulaire, conseiller) reste visible.</small>';
+      RV.band=found.band||bandFromPdf(pages[found.index],found);
+      await rvRender();
+    }else{
+      info.className='ai warn';
+      info.innerHTML=`Je n'ai pas trouvé automatiquement la ligne de <b>${am}</b> du <b>${dFr(exp.date)}</b>. Touche la ligne du paiement sur l'image pour la placer dans le cadre (change de page avec ‹ ›). Ajuste le début de la zone grisée avec « Zone ▲ / ▼ ».`;
+      await rvGo(0);
+    }
+    open('ovRlv');
+  });
+}
+function rvDone(v){close('ovRlv');const r=RV.res;RV.res=null;r&&r(v)}
+$('#rlvImg').addEventListener('click',ev=>{
+  const img=ev.currentTarget;const rect=img.getBoundingClientRect();const g=RV.geo;if(!g)return;
+  const y=(ev.clientY-rect.top)/rect.height*g.H-g.payTop;if(y<0||y>g.payH)return;
+  const h=RV.band.bottom-RV.band.top;
+  RV.band={top:Math.max(0,y-h/2),bottom:Math.min(g.payH,y+h/2)};RV.manual=true;rvRender();
+});
+$('#rlvUp').onclick=()=>{const h=RV.band.bottom-RV.band.top,s=h*0.5;RV.band={top:Math.max(0,RV.band.top-s),bottom:Math.max(h,RV.band.bottom-s)};RV.manual=true;rvRender()};
+$('#rlvDown').onclick=()=>{const H=payHeight(),h=RV.band.bottom-RV.band.top,s=h*0.5;RV.band={top:Math.min(H-h,RV.band.top+s),bottom:Math.min(H,RV.band.bottom+s)};RV.manual=true;rvRender()};
+$('#rlvBig').onclick=()=>{const H=payHeight(),d=(RV.band.bottom-RV.band.top)*0.2;RV.band={top:Math.max(0,RV.band.top-d),bottom:Math.min(H,RV.band.bottom+d)};rvRender()};
+$('#rlvSmall').onclick=()=>{const h=RV.band.bottom-RV.band.top;if(h<12)return;const d=h*0.15;RV.band={top:RV.band.top+d,bottom:RV.band.bottom-d};rvRender()};
+$('#rlvHeadLess').onclick=()=>{RV.zoneDelta=(RV.zoneDelta||0)-Math.round(payHeight()*0.025);rvRender()};
+$('#rlvHeadMore').onclick=()=>{RV.zoneDelta=(RV.zoneDelta||0)+Math.round(payHeight()*0.025);rvRender()};
+$('#rlvPrev').onclick=()=>{if(RV.auto)return rvGo(0);if(RV.i>0)rvGo(RV.i-1)};
+$('#rlvNext').onclick=()=>{if(RV.auto)return rvGo(Math.min(RV.pages.length-1,RV.i+1));if(RV.i<RV.pages.length-1)rvGo(RV.i+1)};
+$('#rlvNo').onclick=()=>rvDone(null);$('#rlvX').onclick=()=>rvDone(null);
+$('#rlvOk').onclick=async()=>{
+  const r=await renderLayout(RV.layout,RV.band);
+  const blob=await new Promise(res=>r.canvas.toBlob(res,'image/jpeg',0.85));
+  const f=RV.found&&RV.auto?RV.found:null;
+  rvDone({blob,page:(f?f.index:RV.i)+1,date:f?f.date:null,libelle:f?f.texte:'',montant:RV.exp.ttc,diff:f?f.diff:null});
+};
+
+/* chercher puis faire valider : renvoie le résultat validé ou null */
+async function associateStatement(pages,exp,progressEl){
+  let found=null;
+  if(exp.ttc!=null&&exp.date){
+    progressEl&&(progressEl.textContent='Je cherche le paiement de '+eur(exp.ttc)+' du '+dFr(exp.date)+'…');
+    try{found=await pdfFindLine(pages,exp)}catch(e){found=null}
+    if(found){await pageCanvas(pages[found.index]);if(found.index2!=null)await pageCanvas(pages[found.index2])}
+    if((!found||found.diff>4)&&aiAvailable()){
+      try{const a=await aiFindLine(pages,exp,(a,b,n)=>{progressEl&&n>1&&(progressEl.textContent='Lecture du relevé (pages '+a+' à '+b+' sur '+n+')…')});if(a&&(!found||a.diff<found.diff))found=a}catch(e){}
+    }
+  }
+  RV.manual=false;
+  return previewStatement(pages,found,exp);
+}
+function applyStatement(e,r){
+  e.releve={trouve:true,flou:true,page:r.page,date:r.date,libelle:r.libelle,montant:r.montant};
+  const note=`Paiement CB${r.date?' du '+dFr(r.date):''} de ${eur(r.montant)} visible sur l'extrait de relevé bancaire joint (autres lignes floutées).`;
+  e.remarque=(e.remarque||'').replace(/\s*Paiement CB[^.]*relevé bancaire[^.]*\.?/i,'').trim();
+  e.remarque=((e.remarque?e.remarque.replace(/\.?$/,'. '):'')+note).trim();
+}
+async function statementFlow(pages,removeRefs){
+  const token=ED;const e=ED.exp;readForm();
+  if(e.ttc==null||!e.date){toast('Indique d\'abord la date et le montant du plein : je m\'en sers pour retrouver la ligne.',4000);return}
+  setAi('','<div class="spin"></div><div id="rlvProg">Préparation du relevé…</div>');
+  try{
+    if(!pages.length)throw new Error('relevé vide');
+    const r=await associateStatement(pages,e,$('#rlvProg'));
+    if(ED!==token)return;
+    if(!r){setAi('warn','Floutage annulé : rien n\'a été modifié.');return}
+    if(removeRefs&&removeRefs.length){
+      e.pieces=e.pieces.filter(p=>!removeRefs.includes(p.ref));
+      for(const ref of removeRefs)Store.delImage(ref).catch(()=>{});
+    }
+    attachBlobs([r.blob]);applyStatement(e,r);syncForm();autosave(0);
+    setAi('ok','✅ Relevé joint : dans la liste des opérations, seule la ligne du paiement est lisible ; les autres sont grisées.');
+  }catch(err){if(ED===token)setAi('bad','Relevé illisible : '+esc(err.message||err.code||'erreur'))}
+}
+async function onReleveFiles(ev){
+  const files=[...ev.target.files];ev.target.value='';if(!files.length||!ED)return;
+  let pages;try{pages=await loadStatement(files)}catch(err){toast('Relevé illisible : '+(err.message||'erreur'));return}
+  statementFlow(pages,null);
+}
+$('#fileReleve').addEventListener('change',onReleveFiles);$('#fileReleveCam').addEventListener('change',onReleveFiles);
+// relevé déjà joint sans floutage (ajouté comme simple photo) : on le floute et il remplace l'original
+$('#edReblur').onclick=async()=>{
+  if(!ED)return;const e=ED.exp;const raw=(e.pieces||[]).slice(1).filter(p=>p.ref);
+  if(!raw.length)return;
+  const pages=[];for(const p of raw){try{const b=await Store.getImageBlob(p.ref);if(b)pages.push({kind:'img',blob:b})}catch(err){}}
+  statementFlow(pages,raw.map(p=>p.ref));
+};
+// sur la page du mois : un relevé pour toutes les photos de pompe, une validation par plein
+$('#fileMonthReleve').addEventListener('change',async ev=>{
+  const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+  const targets=monthExps().filter(e=>isPompe(e)&&!(e.releve&&e.releve.flou)&&e.ttc!=null&&e.date);
+  if(!targets.length){toast('Aucune photo de pompe en attente de relevé ce mois-ci (vérifie que date et montant sont remplis).',4500);return}
+  const mb=$('#btnMonthReleve');const old=mb.textContent;mb.textContent='⏳ Préparation du relevé…';
+  let ok=0;
+  try{
+    const pages=await loadStatement(files);
+    for(const t of targets){
+      mb.textContent='⏳ Plein du '+dFr(t.date)+' ('+eur(t.ttc)+')…';
+      const r=await associateStatement(pages,t,mb);
+      if(!r)continue;
+      const ref=await Store.putImage(r.blob);
+      const e=JSON.parse(JSON.stringify(S.exps.find(x=>x.id===t.id)||t));
+      e.pieces=[...(e.pieces||[]),{ref,size:r.blob.size}];applyStatement(e,r);
+      await Store.saveExp(e);const i=S.exps.findIndex(x=>x.id===e.id);if(i>=0)S.exps[i]={...e,kind:'exp'};ok++;
+    }
+    const miss=targets.length-ok;
+    toast(ok?`✅ ${ok} plein${ok>1?'s':''} associé${ok>1?'s':''} au relevé (lignes floutées).`+(miss?` ${miss} laissé${miss>1?'s':''} de côté.`:''):'Aucun plein associé.',5000);
+  }catch(err){toast('Relevé illisible : '+(err.message||err.code||'erreur'),5000)}
+  mb.textContent=old;render();
+});
 
 /* lightbox */
 function showLb(u,cap){$('#lbImg').src=u;$('#lbCap').textContent=cap+' · touchez pour zoomer';$('#lb').classList.remove('zoom');$('#lb').classList.add('on')}
@@ -892,9 +1464,9 @@ async function saveFile(filename,blob){
 }
 function baseName(){
   const s=S.settings;const [y,m]=S.month.split('-');
-  const mm=MOIS[+m-1];return `NOTE_DE_FRAIS_${(s.prenom||'').toLowerCase()||'ndf'}_${mm.charAt(0).toUpperCase()+mm.slice(1)}_${y}`.replace(/[^\w\-àâäéèêëîïôöùûüç]/gi,'_');
+  const mm=MOIS[+m-1];return `NOTE_DE_FRAIS_${(s.prenom||'').toLowerCase()||'ndf'}_${mm.charAt(0).toUpperCase()+mm.slice(1)}_${y}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\-]/g,'_');
 }
-function catShort(e){return (e.libelle||catOf(e.cat).l).replace(/[^\wàâäéèêëîïôöùûüç\- ]/gi,'').trim().replace(/\s+/g,'_').slice(0,30)}
+function catShort(e){return (e.libelle||catOf(e.cat).l).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'_').slice(0,30)}
 async function blobToB64(b){const buf=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)}
 function imgSize(blob){return new Promise(ok=>{const i=new Image();i.onload=()=>{ok({w:i.naturalWidth,h:i.naturalHeight});URL.revokeObjectURL(i.src)};i.onerror=()=>ok({w:800,h:1000});i.src=URL.createObjectURL(blob)})}
 async function collectPieces(list,progress){
@@ -907,7 +1479,35 @@ async function collectPieces(list,progress){
   return out;
 }
 
-async function buildXlsx(progress){
+async function xlsxWithLinks(wb,links){
+  const buf=await wb.xlsx.writeBuffer();
+  await loadScript('jszip.min.js');
+  const z=await JSZip.loadAsync(buf);
+  const wbx=await z.file('xl/workbook.xml').async('string');
+  const rels=await z.file('xl/_rels/workbook.xml.rels').async('string');
+  const xmlEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const fileOf=name=>{
+    const m=wbx.match(new RegExp('<sheet [^>]*name="'+xmlEsc(name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'"[^>]*r:id="([^"]+)"'))||wbx.match(new RegExp('<sheet [^>]*r:id="([^"]+)"[^>]*name="'+xmlEsc(name)+'"'));
+    if(!m)return null;const t=rels.match(new RegExp('Id="'+m[1]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('Target="([^"]+)"[^>]*Id="'+m[1]+'"'));
+    return t?'xl/'+t[1].replace(/^\/?xl\//,''):null;
+  };
+  const by={};links.forEach(l=>{(by[l.sheet]=by[l.sheet]||[]).push(l)});
+  for(const sh in by){
+    const f=fileOf(sh);if(!f||!z.file(f))continue;
+    let x=await z.file(f).async('string');
+    const tags=by[sh].map(l=>`<hyperlink ref="${l.ref}" location="${xmlEsc(l.location)}" display="${xmlEsc(l.display)}"/>`).join('');
+    if(x.includes('<hyperlinks>'))x=x.replace('<hyperlinks>','<hyperlinks>'+tags);
+    else{
+      const anchors=['<printOptions','<pageMargins','<pageSetup','<headerFooter','<rowBreaks','<colBreaks','<drawing','<legacyDrawing','<tableParts','<extLst','</worksheet>'];
+      const pos=Math.min(...anchors.map(a=>{const i=x.indexOf(a);return i<0?Infinity:i}));
+      x=x.slice(0,pos)+'<hyperlinks>'+tags+'</hyperlinks>'+x.slice(pos);
+    }
+    z.file(f,x);
+  }
+  return z.generateAsync({type:'arraybuffer'});
+}
+function pieceName(e,i,j,n,veh){return `${jNum(i)}_${e.date||''}_${catShort(e)}_${lineTotal(e,veh).toFixed(2).replace('.',',')}EUR${n>1?'_p'+(j+1):''}.jpg`}
+async function buildXlsx(progress,opts={}){
   await loadScript('exceljs.min.js');
   const list=monthExps();const veh=S.settings.veh;
   await loadScript('template.js');const tpl=Uint8Array.from(atob(window.NDF_TEMPLATE_B64),c=>c.charCodeAt(0)).buffer;
@@ -928,14 +1528,8 @@ async function buildXlsx(progress){
   }
   const tr=last+1;
   const COLS='ABCDEFGHIJKLMNOPQ'.split('');
-  for(let r=9;r<=last;r++){
-    for(const c of COLS){if(c==='C')continue;ws.getCell(c+r).value=null}
-    ws.getCell('C'+r).value={formula:`SUM(D${r}:Q${r})-J${r}`};
-  }
+  for(let r=9;r<=last;r++)for(const c of COLS)ws.getCell(c+r).value=null;
   ws.getCell('A'+tr).value='TOTAUX';
-  ws.getCell('C'+tr).value={formula:`SUM(C9:C${last})`};
-  'DEFGHIJKLMNOPQ'.split('').forEach(c=>ws.getCell(c+tr).value={formula:`SUM(${c}9:${c}${last})`});
-  ws.getCell('B'+tr).value=null;
   // colonne R : n° de justificatif
   ws.getColumn('R').width=12;
   try{ws.unMergeCells('R5:R8')}catch(e){}
@@ -943,53 +1537,65 @@ async function buildXlsx(progress){
   const h=ws.getCell('R5');h.value='Justificatif';h.style=JSON.parse(JSON.stringify(ws.getCell('B5').style||{}));h.alignment={vertical:'middle',horizontal:'center',wrapText:true};
   const pieces=await collectPieces(list,progress);
   for(const ps of pieces)for(const p of ps)p.b64=await blobToB64(p.blob);
-  // onglet Justificatifs
-  const js=wb.addWorksheet('Justificatifs');
-  js.getColumn(1).width=14;js.getColumn(2).width=82;
-  js.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2}};
-  js.getCell('A1').value='Justificatifs – '+ymLabel(S.month)+' – '+[s.prenom,s.nom].filter(Boolean).join(' ');
-  js.getCell('A1').font={bold:true,size:14};
-  let jr=3;const anchors=[];
+  const names=pieces.map((ps,i)=>ps.map((p,j)=>pieceName(list[i],i,j,ps.length,veh)));
+  // un onglet par justificatif (J01, J02…) : la photo s'affiche en grand, accessible par le lien ou par l'onglet
+  const links=[];
   list.forEach((e,i)=>{
-    anchors[i]=jr;
-    const rowNo=9+i;
-    js.getCell('A'+jr).value=jNum(i);js.getCell('A'+jr).font={bold:true,size:13,color:{argb:'FF1D4ED8'}};
-    js.getCell('B'+jr).value=`${dFr(e.date)} · ${e.libelle||catOf(e.cat).l} · ${e.fournisseur||''} · ${eur(lineTotal(e,veh))}`+(e.remarque?' · '+e.remarque:'');
-    js.getCell('B'+jr).font={bold:true,size:12};
-    for(const c of ['A','B'])js.getCell(c+jr).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF0FF'}};
-    jr++;
-    js.getCell('A'+jr).value={formula:`HYPERLINK("#'${ws.name}'!A${rowNo}","↩ ligne ${rowNo}")`,result:'↩ ligne '+rowNo};
-    js.getCell('A'+jr).font={color:{argb:'FF1D4ED8'},underline:true};
+    const rowNo=9+i;const js=wb.addWorksheet(jNum(i));
+    js.getColumn(1).width=3;js.getColumn(2).width=95;
+    js.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2}};
+    js.getCell('B1').value=`${jNum(i)} · ${dFr(e.date)} · ${exportLabel(e)} · ${eur(lineTotal(e,veh))}`;
+    js.getCell('B1').font={bold:true,size:14,color:{argb:'FF0F2F86'}};
+    js.getCell('B2').value=[e.fournisseur,catOf(e.cat).l,e.remarque].filter(Boolean).join(' · ');
+    js.getCell('B2').font={size:10,color:{argb:'FF555555'}};
+    js.getCell('B3').value='↩ Retour à la note de frais (ligne '+rowNo+')';
+    js.getCell('B3').font={color:{argb:'FF1D4ED8'},underline:true};
+    links.push({sheet:jNum(i),ref:'B3',location:`'${ws.name}'!A${rowNo}`,display:'↩ Retour à la note de frais (ligne '+rowNo+')'});
+    let jr=5;
     const ps=pieces[i];
-    if(!ps.length){js.getCell('B'+jr).value='(aucune pièce jointe)';js.getCell('B'+jr).font={italic:true,color:{argb:'FFC62828'}};jr+=2;return}
+    if(!ps.length){js.getCell('B'+jr).value='(aucune pièce jointe)';js.getCell('B'+jr).font={italic:true,color:{argb:'FFC62828'}}}
     for(const p of ps){
-      const W=Math.min(560,p.w),H=Math.round(p.h*W/p.w);
+      const W=Math.min(640,p.w),H=Math.round(p.h*W/p.w);
       const id=wb.addImage({base64:'data:image/jpeg;base64,'+p.b64,extension:'jpeg'});
       js.addImage(id,{tl:{col:1,row:jr-1},ext:{width:W,height:H}});
-      jr+=Math.ceil(H/20)+1;
+      jr+=Math.ceil(H/20)+2;
     }
-    jr++;
   });
   // remplir les lignes
   list.forEach((e,i)=>{
     const r=9+i;const c=columns(e,veh);
     const [yy,mm,dd]=(e.date||S.month+'-01').split('-').map(Number);
     ws.getCell('A'+r).value=new Date(Date.UTC(yy,mm-1,dd));
-    ws.getCell('B'+r).value=e.libelle||catOf(e.cat).l;
+    ws.getCell('B'+r).value=exportLabel(e);
     for(const k in c)ws.getCell(k+r).value=c[k];
     const cell=ws.getCell('R'+r);
-    cell.value={formula:`HYPERLINK("#'Justificatifs'!A${anchors[i]}","${jNum(i)}")`,result:jNum(i)};
+    cell.value=jNum(i);
+    links.push({sheet:ws.name,ref:'R'+r,location:`'${jNum(i)}'!A1`,display:jNum(i)});
     cell.font={color:{argb:'FF1D4ED8'},underline:true,bold:true};cell.alignment={horizontal:'center'};
+    // la feuille du modèle est protégée (cellules verrouillées non sélectionnables) : on déverrouille J01, J02… pour que le lien soit cliquable
+    cell.protection={locked:false};
     if(e.remarque){ws.getCell('B'+r).note=e.remarque}
   });
-  return {wb,ws,list};
+  // formules avec leur résultat déjà calculé : les totaux s'affichent partout (Excel, téléphone, aperçu mail)
+  const VC='DEFGHIJKLMNOPQ'.split('');const colSum={};VC.forEach(c=>colSum[c]=0);let grand=0;
+  for(let r=9;r<=last;r++){
+    const e=list[r-9];const c=e?columns(e,veh):{};
+    VC.forEach(k=>{if(c[k]!=null)colSum[k]=r2(colSum[k]+c[k])});
+    const lt=e?lineTotal(e,veh):0;grand=r2(grand+lt);
+    ws.getCell('C'+r).value={formula:`SUM(D${r}:Q${r})-J${r}`,result:lt};
+  }
+  ws.getCell('C'+tr).value={formula:`SUM(C9:C${last})`,result:grand};
+  VC.forEach(k=>ws.getCell(k+tr).value={formula:`SUM(${k}9:${k}${last})`,result:colSum[k]});
+  ws.getCell('B'+tr).value={formula:`SUM(D${tr}:Q${tr})-J${tr}`,result:r2(VC.reduce((a,k)=>a+(k==='J'?0:colSum[k]),0))};
+  wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true});
+  return {wb,ws,list,pieces,names,links};
 }
 async function exportXlsx(){
   const st=$('#exStatus');
   st.className='ai';st.innerHTML='<div class="spin"></div><div id="exProg">Préparation du fichier Excel…</div>';
   try{
-    const {wb}=await buildXlsx((k,t)=>{const p=$('#exProg');if(p)p.textContent='Ajout des justificatifs '+k+'/'+t+'…'});
-    const buf=await wb.xlsx.writeBuffer();
+    const {wb,links}=await buildXlsx((k,t)=>{const p=$('#exProg');if(p)p.textContent='Ajout des justificatifs '+k+'/'+t+'…'});
+    const buf=await xlsxWithLinks(wb,links);
     const ok=await saveFile(baseName()+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     st.className='ai '+(ok?'ok':'warn');st.textContent=ok?'Fichier Excel prêt : '+baseName()+'.xlsx. Une fois envoyé, touche « Marquer la note comme envoyée ».':'Téléchargement annulé.';
   }catch(e){st.className='ai bad';st.textContent='Erreur : '+(e.message||e)}
@@ -1011,7 +1617,7 @@ async function buildPdf(progress){
     if(y>282){doc.addPage();y=20;head()}
     const t=lineTotal(e,veh);tot+=t;
     doc.text(jNum(i),14,y);doc.text(dFr(e.date),26,y);
-    doc.text(doc.splitTextToSize((e.libelle||'')+(e.fournisseur?' - '+e.fournisseur:''),74)[0],48,y);
+    doc.text(doc.splitTextToSize(exportLabel(e)+(e.fournisseur?' - '+e.fournisseur:''),74)[0],48,y);
     doc.text(catOf(e.cat).l,124,y);
     if(!pieces[i].length){doc.setTextColor(198,40,40);doc.text('sans pièce',156,y);doc.setTextColor(0)}
     doc.text(nbsp(eur(t)),196,y,{align:'right'});
@@ -1050,7 +1656,7 @@ async function exportZip(){
     const pieces=await collectPieces(list,(k,t)=>{const p=$('#exProg');if(p)p.textContent='Justificatifs '+k+'/'+t+'…'});
     const lines=['N°;Date;Libellé;Fournisseur;Catégorie;Total TTC;Fichiers;Remarque'];
     list.forEach((e,i)=>{
-      const names=pieces[i].map((p,j)=>`${jNum(i)}_${e.date||''}_${catShort(e)}_${String(lineTotal(e,veh).toFixed(2)).replace('.',',')}EUR${pieces[i].length>1?'_p'+(j+1):''}.jpg`);
+      const names=pieces[i].map((p,j)=>pieceName(e,i,j,pieces[i].length,veh));
       pieces[i].forEach((p,j)=>zip.file(names[j],p.blob));
       lines.push([jNum(i),dFr(e.date),e.libelle||'',e.fournisseur||'',catOf(e.cat).l,lineTotal(e,veh).toFixed(2).replace('.',','),names.join(' + ')||'aucun',e.remarque||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'));
     });
@@ -1071,17 +1677,19 @@ $('#exSent').onclick=async()=>{
 async function exportAll(){
   const st=$('#exStatus');st.className='ai';st.innerHTML='<div class="spin"></div><div id="exProg">Préparation du fichier Excel…</div>';
   try{
-    const {wb}=await buildXlsx((k,t)=>{const p=$('#exProg');if(p)p.textContent='Excel : justificatif '+k+'/'+t+'…'});
-    const xbuf=await wb.xlsx.writeBuffer();
+    const {wb,pieces,names,links}=await buildXlsx((k,t)=>{const p=$('#exProg');if(p)p.textContent='Excel : justificatif '+k+'/'+t+'…'});
+    const xbuf=await xlsxWithLinks(wb,links);
     const doc=await buildPdf((k,t)=>{const p=$('#exProg');if(p)p.textContent='PDF : justificatif '+k+'/'+t+'…'});
     $('#exProg').textContent='Assemblage…';
     await loadScript('jszip.min.js');
     const zip=new JSZip();
     zip.file(baseName()+'.xlsx',xbuf);
     zip.file(baseName()+'_justificatifs.pdf',doc.output('arraybuffer'));
+    // photos des justificatifs : J01, J02… dans l'Excel ouvrent directement ces fichiers
+    pieces.forEach((ps,i)=>ps.forEach((p,j)=>zip.file('Justificatifs/'+names[i][j],p.blob)));
     const blob=await zip.generateAsync({type:'blob'});
     const ok=await saveFile(baseName()+'.zip',blob);
-    if(ok){st.className='ai ok';st.innerHTML='✅ <div><b>'+esc(baseName())+'.zip</b> est prêt : il contient le fichier Excel et le PDF des justificatifs. Joins-le à ton mail pour la compta.'+((S.km[S.month]||{}).envoyee?'':'<br><button class="btn" id="exSentNow" style="margin-top:8px;padding:8px 12px">✅ Marquer la note comme envoyée</button>')+'</div>';
+    if(ok){st.className='ai ok';st.innerHTML='✅ <div><b>'+esc(baseName())+'.zip</b> est prêt : il contient le fichier Excel, le PDF et le dossier Justificatifs avec chaque photo. Joins-le à ton mail pour la compta. Dans le fichier Excel, un clic sur J01, J02… ouvre la photo dans son onglet (on peut aussi toucher directement les onglets J01, J02… en bas).'+((S.km[S.month]||{}).envoyee?'':'<br><button class="btn" id="exSentNow" style="margin-top:8px;padding:8px 12px">✅ Marquer la note comme envoyée</button>')+'</div>';
       const b=$('#exSentNow');if(b)b.onclick=()=>$('#exSent').click();}
     else{st.className='ai warn';st.textContent='Téléchargement annulé.'}
   }catch(e){st.className='ai bad';st.textContent='Erreur : '+(e.message||e)}
@@ -1101,6 +1709,8 @@ $('#btnExportOpen').onclick=()=>{
     (miss.length?`<div class="hint" style="color:var(--warn)">⚠️ À compléter dans ⚙️ Réglages : ${miss.join(', ')}.</div>`:'<div class="hint" style="color:var(--ok)">✓ En-tête complet (nom, immatriculation, kilométrage).</div>')+
     (noPiece?`<div class="hint" style="color:var(--warn)">⚠️ ${noPiece} dépense(s) sans justificatif.</div>`:'')+
     (low?`<div class="hint" style="color:var(--warn)">❓ ${low} dépense(s) avec des questions en attente (surlignées en jaune).</div>`:'');
+  const nCatch=list.filter(isCatchUp).length;
+  if(nCatch)$('#exCheck').insertAdjacentHTML('beforeend',`<div class="hint" style="color:var(--brand2)">↪️ ${nCatch} dépense${nCatch>1?'s':''} oubliée${nCatch>1?'s':''} d'un mois précédent incluse${nCatch>1?'s':''} (marquée${nCatch>1?'s':''} « oubli » dans l'Excel).</div>`);
   renderSent();
   $('#exStatus').className='ai hidden';
   ['#exAll','#exXlsx','#exPdf','#exZip'].forEach(b=>$(b).disabled=!list.length);

@@ -23,9 +23,9 @@ Ensuite, chacun l'ouvre dans Safari (iPhone) ou Chrome (Android) et l'ajoute à 
 
 4. PREMIÈRE UTILISATION
    - L'écran de bienvenue demande nom, prénom, immatriculation, type de véhicule.
-   - Lecture automatique des tickets (facultatif) : ⚙️ Réglages → coller une clé API
-     Anthropic (console.anthropic.com) → « Tester la clé » → Enregistrer.
-     Sans clé, on saisit le montant à la main.
+   - Lecture des tickets : SANS clé, elle se fait sur le téléphone (gratuite, hors ligne,
+     aucune photo envoyée sur internet ; vérifier les montants).
+     Option plus fiable : ⚙️ Réglages → coller une clé API Anthropic → « Tester la clé ».
    - Les données restent sur le téléphone : faire régulièrement 💾 Sauvegarder (⚙️ Réglages).
 
 5. ENVOYER À LA COMPTA
